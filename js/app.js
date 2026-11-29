@@ -304,17 +304,9 @@
   }
 
   const info = {
-    social: [
-      "Redes sociais da Minimali",
-      "<p>Os perfis oficiais serão adicionados quando os endereços das redes sociais forem definidos.</p>",
-    ],
     terms: [
       "Termos de uso",
       "<p>Os termos comerciais serão publicados antes do início das vendas, junto com as regras de personalização, produção, entrega e atendimento.</p>",
-    ],
-    whatsapp: [
-      "WhatsApp da Minimali",
-      "<p>O atendimento pelo WhatsApp será ativado assim que o número comercial da Minimali for definido.</p><p>O botão já está pronto; depois será necessário apenas adicionar o número ao link de contato.</p>",
     ],
     account: [
       "Minha conta",
@@ -322,7 +314,7 @@
     ],
     delivery: [
       "Produção e entrega",
-      "<p>Cada personalizado começa com uma ideia sua. Os prazos de produção, valores de entrega e área de atendimento serão disponibilizados quando a loja começar a receber pedidos.</p><p>Por enquanto, você pode explorar o catálogo e guardar suas escolhas na sacola deste navegador.</p>",
+      '<p>Cada personalizado começa com uma ideia sua. Os prazos de produção e os valores de entrega são combinados no atendimento, conforme o produto e a quantidade.</p><p><strong>Retirada:</strong> Rua Angela Diniz, Conj. Palmeiras, Jangurussu — Fortaleza – CE, 60870-230.</p><p>Para encomendar, fale com a gente pelo <a class="text-link" href="https://wa.me/5585996853848?text=Ol%C3%A1%2C%20Minimali!%20Vim%20pelo%20site%20e%20gostaria%20de%20fazer%20uma%20encomenda." target="_blank" rel="noopener">WhatsApp (85) 99685-3848</a>.</p>',
     ],
     privacy: [
       "Suas escolhas ficam com você",
