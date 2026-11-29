@@ -10,3 +10,6 @@ REFERENCIA/
 # Sistema
 .DS_Store
 Thumbs.db
+
+# Estado local da CLI do Supabase
+supabase/.temp/
