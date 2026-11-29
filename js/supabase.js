@@ -1,8 +1,8 @@
 (() => {
   "use strict";
 
-  const projectUrl = "https://hsogypihvmkurnwkefhi.supabase.co";
-  const publishableKey = "sb_publishable_ly8iWrLvONOqV4uIdJJIqg_6QQhZR-N";
+  const projectUrl = "https://hzexkztjbistmudgoqnr.supabase.co";
+  const publishableKey = "sb_publishable_uXze5pPdUNCbq_g8EvB1fA_WNUzjoGM";
   const fallback = window.MINIMALI_PRODUCTS;
 
   window.MINIMALI_PRODUCTS_READY = (async () => {
