@@ -318,19 +318,15 @@
     ],
     account: [
       "Minha conta",
-      "<p>A área de acesso será ativada junto com o Supabase Auth em uma próxima etapa.</p><p>Por enquanto, sua sacola e seus favoritos ficam salvos somente neste navegador.</p>",
+      "<p>A área do cliente chega em breve, junto com o início dos pedidos.</p><p>Por enquanto, sua sacola e seus favoritos ficam salvos somente neste navegador.</p>",
     ],
     delivery: [
       "Produção e entrega",
       "<p>Cada personalizado começa com uma ideia sua. Os prazos de produção, valores de entrega e área de atendimento serão disponibilizados quando a loja começar a receber pedidos.</p><p>Por enquanto, você pode explorar o catálogo e guardar suas escolhas na sacola deste navegador.</p>",
     ],
-    care: [
-      "Carinho que dura mais",
-      "<p>As orientações de conservação dependem do material e do acabamento de cada personalizado. Consulte as instruções que acompanharão seu produto.</p><p>Os materiais, tamanhos e cuidados específicos serão confirmados no catálogo definitivo.</p>",
-    ],
     privacy: [
       "Suas escolhas ficam com você",
-      '<p>Esta versão demonstrativa guarda sua sacola, suas notas de personalização e seus favoritos somente neste navegador, usando armazenamento local.</p><p>Não há cadastro, pagamento ou envio desses dados para um banco. Você pode apagar a seleção pelo botão abaixo ou limpar os dados do site nas configurações do navegador.</p><button class="text-link" id="clear-local-data">Apagar minha sacola e favoritos</button>',
+      '<p>Esta versão demonstrativa guarda sua sacola, suas notas de personalização e seus favoritos somente neste navegador, usando armazenamento local.</p><p>Não há cadastro nem pagamento, e esses dados não são enviados para nenhum servidor. Você pode apagar a seleção pelo botão abaixo ou limpar os dados do site nas configurações do navegador.</p><button class="text-link" id="clear-local-data">Apagar minha sacola e favoritos</button>',
     ],
   };
 
@@ -381,9 +377,6 @@
     }
     if (target.id === "clear-filters" || target.hasAttribute("data-reset"))
       resetFilters();
-    if (target.closest("#main-nav") && target.tagName === "A") {
-      $("#main-nav").classList.remove("is-open");
-    }
     if (target.hasAttribute("data-open-cart")) {
       updateCart();
       showDialog($("#cart-dialog"));
@@ -480,14 +473,16 @@
   mainNav?.addEventListener("click", (event) => {
     if (event.target.closest("a")) setMobileMenu(false);
   });
-  window.addEventListener("resize", () => {
-    if (window.innerWidth > 600) setMobileMenu(false);
+  // O menu recolhível vale até 50rem (mesmo ponto de quebra do CSS).
+  window.matchMedia("(min-width: 50.0625rem)").addEventListener("change", (event) => {
+    if (event.matches) setMobileMenu(false);
   });
   $("#search").addEventListener("input", (event) => {
     clearTimeout(searchTimer);
     searchTimer = setTimeout(() => {
       state.query = event.target.value.trim();
       state.category = "all";
+      state.tab = "all";
       state.favorites = false;
       $("#category-select").value = "all";
       renderProducts();

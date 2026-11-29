@@ -1,4 +1,5 @@
-// Catálogo provisório. Futuramente, esta fonte pode ser substituída pelo Supabase.
+// Cópia local do catálogo. js/supabase.js carrega a versão do banco e usa
+// esta lista somente se a API estiver indisponível.
 window.MINIMALI_PRODUCTS = Object.freeze([
   {
     id: "topo-personalizado",
@@ -20,7 +21,7 @@ window.MINIMALI_PRODUCTS = Object.freeze([
     label: "Um presente cheio de afeto",
     price: 34.9,
     placeholderColor: "#aee7ff",
-    badge: "",
+    badge: "Queridinho",
     featured: true,
     isNew: false,
     description:
@@ -34,7 +35,7 @@ window.MINIMALI_PRODUCTS = Object.freeze([
     price: 10,
     placeholderColor: "#d8b8ff",
     badge: "Novo",
-    featured: true,
+    featured: false,
     isNew: true,
     description:
       "Para celebrar cada pequena conquista. Escolha o tema e conte o nome e o mês que deseja destacar no seu topper.",
@@ -46,7 +47,7 @@ window.MINIMALI_PRODUCTS = Object.freeze([
     label: "Seu carinho em cada detalhe",
     price: 12.5,
     placeholderColor: "#aeeec8",
-    badge: "",
+    badge: "Queridinho",
     featured: true,
     isNew: false,
     description:
@@ -73,20 +74,20 @@ window.MINIMALI_PRODUCTS = Object.freeze([
     price: 34.9,
     placeholderColor: "#ffc0d5",
     badge: "Novo",
-    featured: true,
+    featured: false,
     isNew: true,
     description:
       "Carinho em forma de presente. Escolha uma mensagem e conte para quem será essa surpresa especial.",
   },
   {
     id: "papelaria-marca",
-    name: "Papelaria para sua marca",
+    name: "Impressos para sua marca",
     category: "impressos",
     label: "A sua identidade no papel",
     price: 12.5,
     placeholderColor: "#a8e4ec",
     badge: "Novo",
-    featured: true,
+    featured: false,
     isNew: true,
     description:
       "Pequenos detalhes para acompanhar sua marca. Conte o tipo de impresso, as cores e a mensagem que deseja usar.",
@@ -99,7 +100,7 @@ window.MINIMALI_PRODUCTS = Object.freeze([
     price: 34.9,
     placeholderColor: "#ffc9ae",
     badge: "",
-    featured: true,
+    featured: false,
     isNew: false,
     description:
       "Sua marca pode fazer parte de momentos especiais. Descreva como deseja aplicar sua identidade em uma caneca personalizada.",

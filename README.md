@@ -8,12 +8,14 @@ Abra `index.html` no navegador ou sirva esta pasta pelo Apache do XAMPP. Também
 
 ## Publicar na Hostinger
 
-Envie `index.html`, `assets/`, `css/` e `js/` para a pasta `public_html` do domínio usando o Gerenciador de Arquivos ou FTP. Preserve a estrutura de pastas. Não é necessário enviar `REFERENCIA`, este README ou o servidor de prévia. Os caminhos são relativos e permitem hospedar em uma subpasta.
+O site é publicado pelo Git: o domínio `minimalicriativa.com.br` está vinculado ao repositório `minimalicriativa-art/minimalicriativa-site` (branch `main`). Cada push na `main` dispara o webhook da Hostinger, que atualiza a `public_html`. Não envie arquivos manualmente pelo Gerenciador de Arquivos, porque o próximo deploy pode sobrescrevê-los.
+
+O `.htaccess` impede o acesso público a este README, ao servidor de prévia e às migrações do Supabase.
 
 ## O que já funciona
 
 - Layout responsivo, navegação por categorias e menu móvel.
-- Busca sem distinção de acentos, filtro de novidades e ordenação por nome e preço.
+- Busca sem distinção de acentos, abas de queridinhos e novidades e ordenação por nome e preço.
 - Detalhes dos produtos, notas de personalização e seleção de quantidade.
 - Favoritos e sacola persistidos no `localStorage`, incluindo remoção e atualização de quantidades.
 - Revisão da seleção e tratamento de catálogo e sacola vazios.
