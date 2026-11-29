@@ -24,9 +24,11 @@ http
       res.writeHead(400).end();
       return;
     }
+    // URLs limpas, como na Hostinger: /produtos serve produtos.html.
+    const clean = relative === "/" ? "/index.html" : relative;
     const file = path.resolve(
       root,
-      `.${relative === "/" ? "/index.html" : relative}`,
+      `.${/^\/[a-z-]+$/.test(clean) ? `${clean}.html` : clean}`,
     );
     const inside = path.relative(root, file);
     if (inside.startsWith("..") || path.isAbsolute(inside)) {

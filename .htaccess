@@ -1,4 +1,10 @@
 # Arquivos do repositório que não fazem parte do site publicado.
-RedirectMatch 404 ^/(README\.md|preview\.cjs|\.gitignore|\.htaccess)$
-RedirectMatch 404 ^/(supabase|tools)(/|$)
-RedirectMatch 404 ^/CLAUDE.md$
+RedirectMatch 404 ^/(README\.md|CLAUDE\.md|preview\.cjs|\.gitignore|\.htaccess)$
+RedirectMatch 404 ^/(supabase|tools|src)(/|$)
+
+# URLs limpas: /produtos serve produtos.html (também funciona em subpasta no XAMPP).
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^([a-z-]+)$ $1.html [L]

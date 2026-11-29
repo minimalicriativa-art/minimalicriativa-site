@@ -4,7 +4,11 @@ Loja demonstrativa em **HTML5, CSS3 e JavaScript puro**, sem frameworks, instala
 
 ## Visualizar
 
-Abra `index.html` no navegador ou sirva esta pasta pelo Apache do XAMPP. Também é possível usar `node preview.cjs` e acessar `http://localhost:4173`.
+Use `node preview.cjs` e acesse `http://localhost:4173` (com URLs limpas, como na Hostinger). O Apache do XAMPP também serve a pasta, desde que o `.htaccess` esteja habilitado.
+
+## Páginas
+
+Início, Produtos, Categorias, Personalizados, Lembrancinhas, Canecas, Impressos e Contato são páginas próprias, e cada produto tem a sua (`produto?id=...`). Os `.html` da raiz são gerados por `node tools/montar-paginas.cjs` a partir de `src/layout.html` (partes comuns), `src/paginas/` (conteúdo de cada página) e `src/partes/` (trechos reutilizados). Detalhes em `CLAUDE.md`.
 
 ## Publicar na Hostinger
 
