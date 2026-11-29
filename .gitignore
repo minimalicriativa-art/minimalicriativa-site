@@ -1,0 +1,12 @@
+# Material de referência e ferramentas locais
+REFERENCIA/
+.agents/
+.mcp.json
+
+# Prints e pacotes de deploy manual
+*.png
+*.zip
+
+# Sistema
+.DS_Store
+Thumbs.db
