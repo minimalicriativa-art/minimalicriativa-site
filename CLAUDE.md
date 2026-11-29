@@ -19,7 +19,7 @@ Toda imagem ou vídeo enviado para o site passa por compressão antes de ser pub
 2. Rode `python tools/otimizar-midia.py "<pasta>" <id-do-produto>` (requer `pip install pillow imageio-ffmpeg`).
 3. O script gera em `assets/catalogo/<id-do-produto>/`, mantendo os números:
    - **Imagens:** `NN.webp`, no máximo 1200 px no lado maior, qualidade 78 (cerca de 80 a 100 KB cada).
-   - **Vídeo:** loop mudo no estilo GIF, mas com mais qualidade e bem mais leve: `NN.webm` (VP9), `NN.mp4` (H.264, fallback) e `NN-poster.webp`, com no máximo 720 px de altura, 24 fps e sem áudio.
+   - **Vídeo:** loop mudo, nítido e sem exagero na compressão: `NN.webm` (VP9, CRF 31), `NN.mp4` (H.264, CRF 22, fallback) e `NN-poster.webp`, com no máximo 1280 px de altura, até 30 fps e sem áudio. Só é baixado no hover do card ou na página do produto.
 4. Cadastre a lista `media` que o script imprime, na mesma ordem, no Supabase e em `js/catalog.js`. Marque `digital: true` quando o produto for só arquivo digital (o site mostra o selo "Arquivo digital").
 
 Comportamento no site: as fotos são 3:4. O card mostra sempre a mídia 01. Ao passar o mouse, mostra alguns segundos do vídeo (se houver) ou a foto 02 e depois volta para a 01. A página do produto mostra todas as mídias na ordem da pasta.

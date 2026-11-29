@@ -6,7 +6,7 @@ Uso:
 - Imagens (jpg, jpeg, png, webp): redimensiona para no
   máximo 1200 px no lado maior e salva em WebP (qualidade 78).
 - Vídeos (mp4, mov, webm, m4v): gera um loop mudo e leve em dois formatos,
-  WebM (VP9) e MP4 (H.264, fallback), com no máximo 720 px de altura, 24 fps e
+  WebM (VP9) e MP4 (H.264, fallback), com no máximo 1280 px de altura, até 30 fps e
   até 15 segundos, além de um pôster WebP do primeiro quadro.
 
 Os arquivos saem em assets/catalogo/<id-do-produto>/ com o mesmo número do
@@ -29,8 +29,9 @@ IMAGE_EXT = {".jpg", ".jpeg", ".png", ".webp"}
 VIDEO_EXT = {".mp4", ".mov", ".webm", ".m4v"}
 MAX_SIDE = 1200
 WEBP_QUALITY = 78
-VIDEO_MAX_HEIGHT = 720
-VIDEO_FPS = 24
+# Qualidade do vídeo: nítido no celular e no computador, ainda leve (ajustado em 2026-11-29).
+VIDEO_MAX_HEIGHT = 1280
+VIDEO_FPS = 30
 VIDEO_MAX_SECONDS = 15  # corta vídeos longos; loops curtos carregam mais rápido
 
 FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
@@ -49,14 +50,14 @@ def optimize_image(src: Path, dst: Path):
 
 
 def optimize_video(src: Path, out_dir: Path, name: str):
-    scale = f"scale=-2:'min({VIDEO_MAX_HEIGHT},ih)':flags=lanczos,fps={VIDEO_FPS}"
+    scale = f"scale=-2:'min({VIDEO_MAX_HEIGHT},ih)':flags=lanczos,fps='min({VIDEO_FPS},source_fps)'"
     common = ["-i", str(src), "-t", str(VIDEO_MAX_SECONDS), "-an", "-vf", scale]
     # WebM VP9 (Chrome, Firefox, Edge, Safari recente): o mais leve.
-    ffmpeg(*common, "-c:v", "libvpx-vp9", "-b:v", "0", "-crf", "40",
+    ffmpeg(*common, "-c:v", "libvpx-vp9", "-b:v", "0", "-crf", "31",
            "-row-mt", "1", "-deadline", "good", "-cpu-used", "2",
            str(out_dir / f"{name}.webm"))
     # MP4 H.264: compatibilidade com qualquer navegador.
-    ffmpeg(*common, "-c:v", "libx264", "-preset", "slow", "-crf", "28",
+    ffmpeg(*common, "-c:v", "libx264", "-preset", "slow", "-crf", "22",
            "-profile:v", "high", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
            str(out_dir / f"{name}.mp4"))
     # Pôster: aparece na hora enquanto o vídeo carrega.
