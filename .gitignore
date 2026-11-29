@@ -1,18 +1,18 @@
+# Dependências e build (o site publicado é gerado pelo GitHub Actions)
+node_modules/
+dist/
+
+# Originais (fotos, vídeos e logotipo em alta). O site usa só as versões otimizadas de public/.
+assets/
+
 # Material de referência e ferramentas locais
 REFERENCIA/
 .agents/
 .mcp.json
-
-# Prints e pacotes de deploy manual
-*.png
-*.zip
+.claude/settings.local.json
+supabase/.temp/
 
 # Sistema
 .DS_Store
 Thumbs.db
-
-# Estado local da CLI do Supabase
-supabase/.temp/
-
-# Originais das fotos e vídeos (publicamos só as versões otimizadas de assets/catalogo/)
-assets/Produtos/
+*.local

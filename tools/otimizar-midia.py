@@ -9,7 +9,7 @@ Uso:
   WebM (VP9) e MP4 (H.264, fallback), com no máximo 1280 px de altura, até 30 fps e
   até 15 segundos, além de um pôster WebP do primeiro quadro.
 
-Os arquivos saem em assets/catalogo/<id-do-produto>/ com o mesmo número do
+Os arquivos saem em public/catalogo/<id-do-produto>/ com o mesmo número do
 original: 01.webp, 02.webp... e, para vídeo, 04.mp4, 04.webm e 04-poster.webp.
 A ordem dos números é a ordem do site; a 01 é a capa.
 Os originais ficam em assets/Produtos/, que não vai para o Git.
@@ -72,7 +72,7 @@ def main():
         sys.exit(__doc__)
     src_dir, product_id = Path(sys.argv[1]), sys.argv[2]
     root = Path(__file__).resolve().parent.parent
-    out_dir = root / "assets" / "catalogo" / product_id
+    out_dir = root / "public" / "catalogo" / product_id
     out_dir.mkdir(parents=True, exist_ok=True)
 
     # A ordem do site é a ordem dos arquivos na pasta (01, 02, 03...).
@@ -92,8 +92,8 @@ def main():
     print(f"Saída: {out_dir.relative_to(root)}")
     for p in sorted(out_dir.iterdir()):
         print(f"  {p.name:<16} {p.stat().st_size / 1024:8.0f} KB")
-    base = f"assets/catalogo/{product_id}"
-    # Lista para a coluna "media" do produto (Supabase e js/catalog.js).
+    base = f"/catalogo/{product_id}"
+    # Lista para a coluna "media" do produto no Supabase (ou no painel da loja).
     print(json.dumps({"media": [f"{base}/{m}" for m in media]}, ensure_ascii=False))
 
 
