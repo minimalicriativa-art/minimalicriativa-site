@@ -21,6 +21,8 @@
         "featured",
         "is_new",
         "description",
+        "images",
+        "video",
       ].join(",");
       const response = await fetch(
         `${projectUrl}/rest/v1/products?select=${fields}&order=sort_order.asc`,
@@ -50,6 +52,8 @@
             featured: row.featured,
             isNew: row.is_new,
             description: row.description,
+            images: Array.isArray(row.images) ? row.images : [],
+            video: row.video || "",
           }),
         ),
       );

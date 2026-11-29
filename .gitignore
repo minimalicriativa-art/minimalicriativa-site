@@ -13,3 +13,6 @@ Thumbs.db
 
 # Estado local da CLI do Supabase
 supabase/.temp/
+
+# Originais das fotos e vídeos (publicamos só as versões otimizadas de assets/catalogo/)
+assets/Produtos/

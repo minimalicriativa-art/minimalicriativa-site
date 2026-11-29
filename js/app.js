@@ -91,6 +91,38 @@
       .toLowerCase();
   const placeholderStyle = (product) =>
     `--placeholder-color:${product.placeholderColor}`;
+  const reducedMotion = () =>
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  // Fotos em WebP; vídeo em loop mudo (base sem extensão: .webm, .mp4 e pôster .webp).
+  const mediaList = (product) => [
+    ...(product.video ? [{ type: "video", src: product.video }] : []),
+    ...(product.images || []).map((src) => ({ type: "image", src })),
+  ];
+  const thumbnailOf = (product) =>
+    product.images?.[0] || (product.video ? `${product.video}.webp` : "");
+  const mediaHtml = (item, className, alt = "") =>
+    item.type === "video"
+      ? `<video class="${className}" muted loop playsinline preload="none" poster="${escape(item.src)}.webp" data-autoplay aria-label="${escape(alt)}"><source src="${escape(item.src)}.webm" type="video/webm"><source src="${escape(item.src)}.mp4" type="video/mp4"></video>`
+      : `<img class="${className}" src="${escape(item.src)}" alt="${escape(alt)}" loading="lazy" decoding="async">`;
+  const placeholderHtml = (product, className, attrs = "") =>
+    `<span class="${className} image-placeholder" style="${placeholderStyle(product)}" ${attrs}><span class="placeholder-label">PLACEHOLDER</span></span>`;
+  // Vídeos só tocam enquanto aparecem na tela, como um GIF leve.
+  const videoObserver =
+    "IntersectionObserver" in window
+      ? new IntersectionObserver((entries) => {
+          entries.forEach(({ target, isIntersecting }) => {
+            if (isIntersecting && !reducedMotion())
+              target.play().catch(() => {});
+            else target.pause();
+          });
+        })
+      : null;
+  function watchVideos(root) {
+    root.querySelectorAll("video[data-autoplay]").forEach((video) => {
+      if (videoObserver) videoObserver.observe(video);
+      else if (!reducedMotion()) video.play().catch(() => {});
+    });
+  }
 
   function updateHeroDots(position) {
     const active = position === 3 ? 0 : position;
@@ -186,13 +218,14 @@
     $("#product-grid").innerHTML = visible
       .map(
         (product) => `<article class="product-card">
-      <button class="product-picture" data-product="${product.id}" aria-label="Ver detalhes de ${escape(product.name)}"><span class="image-placeholder" style="${placeholderStyle(product)}"><span class="placeholder-label">PLACEHOLDER</span></span></button>
+      <button class="product-picture" data-product="${product.id}" aria-label="Ver detalhes de ${escape(product.name)}">${mediaList(product).length ? mediaHtml(mediaList(product)[0], "product-media") : placeholderHtml(product, "")}</button>
       ${product.badge ? `<span class="product-badge ${product.isNew ? "new" : ""}">${escape(product.badge)}</span>` : ""}
       <button class="favorite-toggle" data-favorite="${product.id}" aria-label="${favorites.has(product.id) ? "Remover" : "Adicionar"} ${escape(product.name)} ${favorites.has(product.id) ? "dos" : "aos"} favoritos" aria-pressed="${favorites.has(product.id)}">${icon("heart")}</button>
       <div class="product-info"><p class="product-label">${escape(product.label)}</p><h3 class="product-title"><button data-product="${product.id}">${escape(product.name)}</button></h3><div class="product-price-row"><span class="product-price"><small>A PARTIR DE</small>${money(product.price)}</span><button class="quick-add" data-product="${product.id}" aria-label="Personalizar ${escape(product.name)}">${icon("plus")}</button></div></div>
     </article>`,
       )
       .join("");
+    watchVideos($("#product-grid"));
     $("#empty-state").hidden = visible.length !== 0;
     $("#results-count").textContent =
       `${visible.length} ${visible.length === 1 ? "produto encontrado" : "produtos encontrados"}`;
@@ -249,8 +282,38 @@
     activeProductTrigger = document.activeElement;
     detailQuantity = 1;
     $("#product-details").innerHTML =
-      `<div class="product-details-layout"><div class="detail-photo image-placeholder" style="${placeholderStyle(activeProduct)}" role="img" aria-label="Placeholder de ${escape(activeProduct.name)}"><span class="placeholder-label">PLACEHOLDER</span></div><div class="detail-copy"><p class="eyebrow">UM DETALHE, MUITO CARINHO</p><h2 id="dialog-title">${escape(activeProduct.name)}</h2><p class="detail-description">${escape(activeProduct.description)}</p><p class="detail-price"><small>A PARTIR DE</small>${money(activeProduct.price)}<small>Valor e imagem demonstrativos.</small></p><label class="personalize-label" for="personalization">Como você imagina seu mimo? <span>(opcional)</span></label><textarea id="personalization" maxlength="300" placeholder="Nome, tema, cores… conte sua ideia."></textarea><p class="field-note">Até 300 caracteres. Você pode escolher os detalhes depois.</p><div class="detail-add-row"><div class="quantity-control" aria-label="Quantidade"><button data-detail-quantity="-1" aria-label="Diminuir quantidade" disabled>${icon("minus")}</button><output id="detail-quantity" aria-live="polite">1</output><button data-detail-quantity="1" aria-label="Aumentar quantidade">${icon("plus")}</button></div><button class="button" id="add-to-cart">Adicionar à sacola ${icon("bag")}</button></div></div></div>`;
+      `<div class="product-details-layout">${detailGallery(activeProduct)}<div class="detail-copy"><p class="eyebrow">UM DETALHE, MUITO CARINHO</p><h2 id="dialog-title">${escape(activeProduct.name)}</h2><p class="detail-description">${escape(activeProduct.description)}</p><p class="detail-price"><small>A PARTIR DE</small>${money(activeProduct.price)}${mediaList(activeProduct).length ? "" : "<small>Valor e imagem demonstrativos.</small>"}</p><label class="personalize-label" for="personalization">Como você imagina seu mimo? <span>(opcional)</span></label><textarea id="personalization" maxlength="300" placeholder="Nome, tema, cores… conte sua ideia."></textarea><p class="field-note">Até 300 caracteres. Você pode escolher os detalhes depois.</p><div class="detail-add-row"><div class="quantity-control" aria-label="Quantidade"><button data-detail-quantity="-1" aria-label="Diminuir quantidade" disabled>${icon("minus")}</button><output id="detail-quantity" aria-live="polite">1</output><button data-detail-quantity="1" aria-label="Aumentar quantidade">${icon("plus")}</button></div><button class="button" id="add-to-cart">Adicionar à sacola ${icon("bag")}</button></div></div></div>`;
+    watchVideos($("#product-details"));
     showDialog($("#product-dialog"));
+  }
+
+  function detailGallery(product) {
+    const media = mediaList(product);
+    if (!media.length)
+      return placeholderHtml(product, "detail-photo", `role="img" aria-label="Placeholder de ${escape(product.name)}"`);
+    const offset = media[0].type === "video" ? 0 : 1;
+    const thumbs =
+      media.length > 1
+        ? `<div class="detail-thumbs">${media
+            .map(
+              (item, index) =>
+                `<button type="button" data-media-index="${index}" aria-label="Ver ${item.type === "video" ? "vídeo" : `foto ${index + offset}`}" aria-pressed="${index === 0}"><img src="${escape(item.type === "video" ? `${item.src}.webp` : item.src)}" alt="" loading="lazy" decoding="async">${item.type === "video" ? `<span class="thumb-play" aria-hidden="true">▶</span>` : ""}</button>`,
+            )
+            .join("")}</div>`
+        : "";
+    return `<div class="detail-gallery"><div class="detail-photo detail-stage">${mediaHtml(media[0], "detail-media", product.name)}</div>${thumbs}</div>`;
+  }
+
+  function showDetailMedia(index) {
+    const item = mediaList(activeProduct)[index];
+    if (!item) return;
+    const stage = $(".detail-stage");
+    stage.querySelector("video")?.pause();
+    stage.innerHTML = mediaHtml(item, "detail-media", activeProduct.name);
+    watchVideos(stage);
+    $$("[data-media-index]").forEach((button) =>
+      button.setAttribute("aria-pressed", String(Number(button.dataset.mediaIndex) === index)),
+    );
   }
 
   function updateCart() {
@@ -272,7 +335,7 @@
       ? cart
           .map((item, index) => {
             const product = findProduct(item.id);
-            return `<article class="cart-item"><div class="cart-item-photo image-placeholder" style="${placeholderStyle(product)}" role="img" aria-label="Placeholder de ${escape(product.name)}"><span class="placeholder-label">PLACEHOLDER</span></div><div><h3>${escape(product.name)}</h3><span class="cart-item-price">${money(product.price * item.quantity)}</span>${item.note ? `<p class="cart-item-note">${escape(item.note)}</p>` : ""}<div class="quantity-control"><button data-cart-change="${index}" data-delta="-1" aria-label="Diminuir quantidade de ${escape(product.name)}" ${item.quantity === 1 ? "disabled" : ""}>${icon("minus")}</button><output aria-label="Quantidade">${item.quantity}</output><button data-cart-change="${index}" data-delta="1" aria-label="Aumentar quantidade de ${escape(product.name)}" ${item.quantity === 99 ? "disabled" : ""}>${icon("plus")}</button></div></div><button class="icon-button remove-item" data-remove="${index}" aria-label="Remover ${escape(product.name)} da sacola">${icon("trash")}</button></article>`;
+            return `<article class="cart-item">${thumbnailOf(product) ? `<img class="cart-item-photo" src="${escape(thumbnailOf(product))}" alt="" loading="lazy" decoding="async">` : `<div class="cart-item-photo image-placeholder" style="${placeholderStyle(product)}" role="img" aria-label="Placeholder de ${escape(product.name)}"><span class="placeholder-label">PLACEHOLDER</span></div>`}<div><h3>${escape(product.name)}</h3><span class="cart-item-price">${money(product.price * item.quantity)}</span>${item.note ? `<p class="cart-item-note">${escape(item.note)}</p>` : ""}<div class="quantity-control"><button data-cart-change="${index}" data-delta="-1" aria-label="Diminuir quantidade de ${escape(product.name)}" ${item.quantity === 1 ? "disabled" : ""}>${icon("minus")}</button><output aria-label="Quantidade">${item.quantity}</output><button data-cart-change="${index}" data-delta="1" aria-label="Aumentar quantidade de ${escape(product.name)}" ${item.quantity === 99 ? "disabled" : ""}>${icon("plus")}</button></div></div><button class="icon-button remove-item" data-remove="${index}" aria-label="Remover ${escape(product.name)} da sacola">${icon("trash")}</button></article>`;
           })
           .join("")
       : `<div class="empty-cart">${icon("bag")}<h3>Uma sacola de possibilidades.</h3><p>Escolha seu primeiro mimo e comece<br>a imaginar algo especial.</p><button class="button button-light" data-continue-shopping>Explorar os produtos ${icon("arrow")}</button></div>`;
@@ -380,6 +443,8 @@
       $("#cart-dialog").close();
       $("#produtos").scrollIntoView({ behavior: "smooth" });
     }
+    if (target.hasAttribute("data-media-index"))
+      showDetailMedia(Number(target.dataset.mediaIndex));
     if (target.hasAttribute("data-detail-quantity")) {
       detailQuantity = Math.max(
         1,

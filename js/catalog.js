@@ -2,6 +2,25 @@
 // esta lista somente se a API estiver indisponível.
 window.MINIMALI_PRODUCTS = Object.freeze([
   {
+    id: "luva-natal-chocolate",
+    name: "Luva natalina para chocolate",
+    category: "papelaria",
+    label: "Um abraço quentinho de Natal",
+    price: 14.9,
+    placeholderColor: "#f4b6b6",
+    badge: "Natal 2026",
+    featured: true,
+    isNew: true,
+    description:
+      "Uma luvinha de papel com rena, gorrinho e flocos de neve que abraça um chocolate. Um mimo de Natal para clientes, professores, amigos e família. Conte o nome ou a mensagem que deseja.",
+    images: [
+      "assets/catalogo/luva-natal-chocolate/01.webp",
+      "assets/catalogo/luva-natal-chocolate/02.webp",
+      "assets/catalogo/luva-natal-chocolate/03.webp",
+    ],
+    video: "assets/catalogo/luva-natal-chocolate/video",
+  },
+  {
     id: "topo-personalizado",
     name: "Topo de bolo personalizado",
     category: "topos",
