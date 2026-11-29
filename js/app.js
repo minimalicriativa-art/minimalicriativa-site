@@ -512,8 +512,11 @@
           <li>${icon("whatsapp")}<span><strong>Atendimento humano</strong>Detalhes pelo WhatsApp</span></li>
           <li>${product.digital ? `${icon("download")}<span><strong>Arquivo digital</strong>Sem envio físico</span>` : `${icon("pin")}<span><strong>Retirada em Fortaleza</strong>Prazo combinado no atendimento</span>`}</li>
         </ul>
-      </div>
-      <div class="pdp-details">
+      </div>`;
+    // As abas ficam fora da grade: assim o bloco fixo (sticky) só acompanha a galeria.
+    holder.insertAdjacentHTML(
+      "afterend",
+      `<div class="pdp-details">
         <div class="pdp-tab-list" role="tablist" aria-label="Informações do produto">
           <button role="tab" id="tab-sobre" aria-controls="panel-sobre" aria-selected="true" data-pdp-tab="sobre">Sobre o produto</button>
           <button role="tab" id="tab-encomendar" aria-controls="panel-encomendar" aria-selected="false" tabindex="-1" data-pdp-tab="encomendar">Como encomendar</button>
@@ -530,7 +533,8 @@
           <p>Cada personalizado começa com uma ideia sua. Os prazos de produção e os valores de entrega são combinados no atendimento, conforme o produto e a quantidade.</p>
           <p><strong>Retirada:</strong> Rua Angela Diniz, Conj. Palmeiras, Jangurussu — Fortaleza – CE, 60870-230.</p>
         </div>
-      </div>`;
+      </div>`,
+    );
     watchVideos(holder);
     $("#related").hidden = false;
   }
