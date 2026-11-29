@@ -13,7 +13,7 @@ window.MINIMALI_PRODUCTS = Object.freeze([
     isNew: true,
     description:
       "Uma luvinha de papel com rena, gorrinho e flocos de neve que abraça um chocolate. Um mimo de Natal para clientes, professores, amigos e família. Conte o nome ou a mensagem que deseja.",
-    digital: false,
+    digital: true,
     // Ordem da pasta: 01 é a capa; vídeos em .mp4 (com .webm e -poster.webp ao lado).
     media: [
       "assets/catalogo/luva-natal-chocolate/01.webp",

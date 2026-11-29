@@ -67,7 +67,7 @@
     lembrancinhas: "Lembrancinhas",
   };
   // Categorias com página própria no menu; as demais abrem o catálogo filtrado.
-  const categoryPages = new Set(["lembrancinhas", "canecas", "impressos"]);
+  const categoryPages = new Set(["lembrancinhas", "canecas"]);
   const categoryUrl = (category) =>
     categoryPages.has(category)
       ? category

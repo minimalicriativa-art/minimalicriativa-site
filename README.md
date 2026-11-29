@@ -8,7 +8,7 @@ Use `node preview.cjs` e acesse `http://localhost:4173` (com URLs limpas, como n
 
 ## Páginas
 
-Início, Produtos, Categorias, Personalizados, Lembrancinhas, Canecas, Impressos e Contato são páginas próprias, e cada produto tem a sua (`produto?id=...`). Os `.html` da raiz são gerados por `node tools/montar-paginas.cjs` a partir de `src/layout.html` (partes comuns), `src/paginas/` (conteúdo de cada página) e `src/partes/` (trechos reutilizados). Detalhes em `CLAUDE.md`.
+Início, Produtos, Categorias, Personalizados, Lembrancinhas, Canecas e Contato são páginas próprias, e cada produto tem a sua (`produto?id=...`). Os `.html` da raiz são gerados por `node tools/montar-paginas.cjs` a partir de `src/layout.html` (partes comuns), `src/paginas/` (conteúdo de cada página) e `src/partes/` (trechos reutilizados). Detalhes em `CLAUDE.md`.
 
 ## Publicar na Hostinger
 

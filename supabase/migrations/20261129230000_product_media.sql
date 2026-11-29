@@ -11,5 +11,5 @@ values
   ('luva-natal-chocolate', 'Luva Natalina 🎄', 'papelaria', 'Um abraço quentinho de Natal', 14.90, '#f4b6b6', 'Natal 2026', true, true,
    'Uma luvinha de papel com rena, gorrinho e flocos de neve que abraça um chocolate. Um mimo de Natal para clientes, professores, amigos e família. Conte o nome ou a mensagem que deseja.', 5,
    array['assets/catalogo/luva-natal-chocolate/01.webp', 'assets/catalogo/luva-natal-chocolate/02.webp', 'assets/catalogo/luva-natal-chocolate/03.webp', 'assets/catalogo/luva-natal-chocolate/04.mp4'],
-   false)
+   true)
 on conflict (id) do nothing;
