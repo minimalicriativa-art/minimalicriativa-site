@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, Download, Heart, MapPin, Minus, Plus, ShoppingBag, Sparkles } from 'lucide-react'
 import { usePageTitle, useShop } from '../shop.jsx'
@@ -8,14 +8,47 @@ import { store } from '../store.js'
 import { CheckoutButton } from '../checkout.jsx'
 import NotFound from './NotFound.jsx'
 
-// Galeria: miniaturas na ordem da pasta, mídia grande com setas. Vídeo toca em loop mudo.
+// Galeria: miniaturas na ordem da pasta e faixa de mídias lado a lado.
+// Dá para trocar pelas setas, pelas miniaturas ou clicando e arrastando (mouse ou dedo).
+// Só o vídeo da posição atual toca; nas outras posições aparece o pôster.
+const SWIPE_MIN = 50 // px arrastados para trocar de mídia
 function Gallery({ product }) {
   const [active, setActive] = useState(0)
+  const [offset, setOffset] = useState(0) // quanto a faixa está deslocada pelo arraste (px)
+  const drag = useRef(null)
   const media = product.media
   const total = media.length
   if (!total) return <div className="pdp-gallery single"><div className="pdp-main image-placeholder" role="img" aria-label={product.name} /></div>
   const go = step => setActive(i => (i + step + total) % total)
-  const current = media[active]
+
+  const onPointerDown = event => {
+    if (total < 2 || event.button > 0 || event.target.closest('button')) return
+    drag.current = { x: event.clientX, y: event.clientY, id: event.pointerId, moved: false }
+  }
+  const onPointerMove = event => {
+    const d = drag.current
+    if (!d || d.id !== event.pointerId) return
+    const dx = event.clientX - d.x
+    if (!d.moved) {
+      if (Math.abs(dx) < 6) return
+      if (Math.abs(event.clientY - d.y) > Math.abs(dx)) { drag.current = null; return } // gesto vertical: deixa a página rolar
+      d.moved = true
+      event.currentTarget.setPointerCapture(event.pointerId)
+    }
+    // Nas pontas a faixa resiste um pouco (não há mídia antes da primeira nem depois da última).
+    const edge = (active === 0 && dx > 0) || (active === total - 1 && dx < 0)
+    setOffset(edge ? dx / 3 : dx)
+  }
+  const onPointerEnd = event => {
+    const d = drag.current
+    drag.current = null
+    if (!d?.moved) return
+    const dx = event.clientX - d.x
+    if (dx <= -SWIPE_MIN && active < total - 1) setActive(active + 1)
+    else if (dx >= SWIPE_MIN && active > 0) setActive(active - 1)
+    setOffset(0)
+  }
+
   return (
     <div className={`pdp-gallery ${total > 1 ? '' : 'single'}`}>
       {total > 1 && (
@@ -29,9 +62,16 @@ function Gallery({ product }) {
           ))}
         </div>
       )}
-      <div className="pdp-main">
-        <div className="pdp-stage">
-          <MediaView key={current.src} item={current} className="pdp-media" alt={`${product.name}${total > 1 ? `, ${active + 1} de ${total}` : ''}`} eager autoPlay />
+      <div className={`pdp-main ${total > 1 ? 'is-draggable' : ''} ${offset ? 'is-dragging' : ''}`}
+        onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>
+        <div className="pdp-track" style={{ transform: `translateX(calc(${-active * 100}% + ${offset}px))` }}>
+          {media.map((item, i) => (
+            <div className="pdp-slide" key={item.src} aria-hidden={i !== active}>
+              {i === active
+                ? <MediaView key={item.src} item={item} className="pdp-media" alt={`${product.name}${total > 1 ? `, ${i + 1} de ${total}` : ''}`} eager={i === 0} autoPlay />
+                : <img className="pdp-media" src={item.still} alt="" loading="lazy" decoding="async" draggable={false} />}
+            </div>
+          ))}
         </div>
         {product.badge && <span className={`product-badge ${product.isNew ? 'new' : ''}`}>{product.badge}</span>}
         {total > 1 && <>

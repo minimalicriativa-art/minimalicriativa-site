@@ -113,7 +113,7 @@ a.contact-card:hover{transform:translateY(-.25rem);box-shadow:var(--shadow)}
 .pdp-thumbs button[aria-pressed=true]{border-color:var(--brand)}
 .pdp-thumbs img{width:100%;height:100%;object-fit:cover}
 .pdp-main{position:relative;aspect-ratio:3/4;overflow:hidden;border-radius:var(--radius);background:var(--soft)}
-.pdp-stage{position:absolute;inset:0}
+
 .pdp-media{width:100%;height:100%;object-fit:cover}
 .pdp-main .product-badge{top:1rem;left:1rem}
 .gallery-arrow{position:absolute;top:50%;z-index:2;width:2.75rem;height:2.75rem;display:grid;place-items:center;border:0;border-radius:50%;background:rgb(255 255 255/90%);box-shadow:var(--shadow);transform:translateY(-50%)}
@@ -369,10 +369,9 @@ svg.icon-whatsapp{fill:currentColor;stroke:none}
 .button:hover{box-shadow:0 .6rem 1.4rem rgb(207 31 101/18%)}
 .category-card-art{transition:transform .5s var(--ease-out)}
 .category-card:hover .category-card-art{transform:translateY(-.25rem)}
-.pdp-stage .pdp-media{animation:page-in .45s var(--ease-out) both}
 
 @media(prefers-reduced-motion:reduce){
-  .page-enter,.home-hero-copy>*,.page-hero .container>*,.shop-banner-copy>*,.pdp-info>*,.not-found>*,.hero-benefits li,.home-hero-photo img,.pdp-main,.shop-banner-art,.pdp-thumbs button,.pdp-stage .pdp-media{animation:none}
+  .page-enter,.home-hero-copy>*,.page-hero .container>*,.shop-banner-copy>*,.pdp-info>*,.not-found>*,.hero-benefits li,.home-hero-photo img,.pdp-main,.shop-banner-art,.pdp-thumbs button{animation:none}
   [data-reveal],.product-card[data-reveal]{opacity:1;transform:none;transition:none}
 }
 /* Atalhos do topo (Minha conta, Favoritos, Sacola): mesma estrutura e mesma medida.
@@ -389,3 +388,14 @@ svg.icon-whatsapp{fill:currentColor;stroke:none}
 .header-count{position:absolute;top:-.35rem;right:-.55rem;min-width:1.15rem;height:1.15rem;padding:0 .25rem;border-radius:99px;display:grid;place-items:center;background:var(--brand);color:#fff;font-size:.65rem;font-weight:700;line-height:1;animation:rise-in .35s var(--ease-out)}
 @media(max-width:62.5rem){.header-action{min-width:2.75rem;min-height:2.75rem}.header-action .action-label{display:none}}
 @media(max-width:37.5rem){.header-actions{gap:0}.header-action.hide-phone{display:none}}
+/* Menu do celular: Favoritos e Minha conta (no topo só fica a Sacola) */
+.nav-inner a.nav-phone-only{display:none}
+@media(max-width:37.5rem){.nav-inner a.nav-phone-only{display:flex;gap:.5rem;color:var(--brand);font-weight:600}.nav-inner a.nav-phone-only svg{width:1.1rem;height:1.1rem}}
+/* Galeria do produto: faixa arrastável (mouse ou dedo) */
+.pdp-track{display:flex;height:100%;transition:transform .45s var(--ease-out);will-change:transform}
+.pdp-slide{flex:0 0 100%;height:100%}
+.pdp-main.is-draggable{cursor:grab;touch-action:pan-y;user-select:none}
+.pdp-main.is-dragging{cursor:grabbing}
+.pdp-main.is-dragging .pdp-track{transition:none}
+.pdp-main img{-webkit-user-drag:none}
+@media(prefers-reduced-motion:reduce){.pdp-track{transition:none}}

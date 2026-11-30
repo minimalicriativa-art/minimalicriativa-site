@@ -197,6 +197,9 @@ export default function Layout() {
             {navItems().map(item => (
               <NavLink key={item.to} to={item.to} end className={() => isActive(item.to) ? 'active' : ''}>{item.label}</NavLink>
             ))}
+            {/* No celular, Favoritos e Minha conta saem do topo e ficam aqui no menu. */}
+            <Link className="nav-phone-only" to="/produtos?favoritos=1"><Heart aria-hidden="true" /> Favoritos {liked.length > 0 && `(${liked.length})`}</Link>
+            <Link className="nav-phone-only" to={user ? '/minha-conta' : '/entrar'}><UserRound aria-hidden="true" /> {user ? 'Minha conta' : 'Entrar / criar conta'}</Link>
           </div>
         </nav>
       </header>
