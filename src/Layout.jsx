@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate, useNavigationType, useSearchParams } from 'react-router-dom'
 import { ArrowRight, Heart, MapPin, Menu, Minus, Plus, Search, ShoppingBag, Trash2, UserRound, X } from 'lucide-react'
 import { useRevealObserver, useShop } from './shop.jsx'
@@ -145,10 +145,8 @@ export function Newsletter({ source = 'rodape', className = 'newsletter-form', p
 export default function Layout() {
   const location = useLocation()
   const navigationType = useNavigationType()
-  const firstEntry = useRef(location.key)
   const [menuOpen, setMenuOpen] = useState(false)
-  const { bagCount, bagItems, openBag, toast, dismissToast, user, profile, liked } = useShop()
-  const total = bagItems.reduce((sum, { product, quantity }) => sum + product.price * quantity, 0)
+  const { bagCount, openBag, toast, dismissToast, user, profile, liked } = useShop()
   const firstName = (profile?.full_name || user?.user_metadata?.full_name || '').trim().split(/\s+/)[0]
   useRevealObserver()
 
@@ -176,18 +174,20 @@ export default function Layout() {
           <Brand />
           <SearchBox />
           <div className="header-actions">
-            <Link to={user ? '/minha-conta' : '/entrar'} className="icon-button account-button" aria-label={user ? `Minha conta (${firstName})` : 'Entrar na minha conta'}>
-              <span className={`account-avatar ${user ? 'signed-in' : ''}`}>
-                {profile?.avatar_url ? <img src={profile.avatar_url} alt="" /> : user && firstName ? firstName[0].toUpperCase() : <UserRound />}
+            {/* Os três atalhos têm a mesma estrutura: caixa do ícone (com contador) + nome. */}
+            <Link to={user ? '/minha-conta' : '/entrar'} className="header-action" aria-label={user ? `Minha conta (${firstName})` : 'Entrar na minha conta'}>
+              <span className={`header-icon ${user ? 'signed-in' : ''}`}>
+                {profile?.avatar_url ? <img src={profile.avatar_url} alt="" /> : user && firstName ? <b>{firstName[0].toUpperCase()}</b> : <UserRound />}
               </span>
               <span className="action-label">{user && firstName ? firstName : 'Minha conta'}</span>
             </Link>
-            <Link to="/produtos?favoritos=1" className="icon-button favorites-button" aria-label="Ver favoritos">
-              <Heart /><span className="action-label">Favoritos {liked.length > 0 && `(${liked.length})`}</span>
+            <Link to="/produtos?favoritos=1" className="header-action" aria-label={`Ver favoritos, ${liked.length}`}>
+              <span className="header-icon"><Heart />{liked.length > 0 && <span className="header-count">{liked.length}</span>}</span>
+              <span className="action-label">Favoritos</span>
             </Link>
-            <button className="bag-button" onClick={openBag} aria-label={`Abrir sacola, ${bagCount} ${bagCount === 1 ? 'item' : 'itens'}`}>
-              <span className="bag-icon"><ShoppingBag /><span>{bagCount}</span></span>
-              <span className="bag-label">Sua sacola<small>{formatPrice(total)}</small></span>
+            <button type="button" className="header-action" onClick={openBag} aria-label={`Abrir sacola, ${bagCount} ${bagCount === 1 ? 'item' : 'itens'}`}>
+              <span className="header-icon"><ShoppingBag />{bagCount > 0 && <span className="header-count">{bagCount}</span>}</span>
+              <span className="action-label">Sacola</span>
             </button>
           </div>
         </div>
@@ -200,7 +200,7 @@ export default function Layout() {
         </nav>
       </header>
 
-      <main id="conteudo" tabIndex={-1} key={location.pathname} className={location.key === firstEntry.current ? 'first-entry' : undefined}>
+      <main id="conteudo" tabIndex={-1} key={location.pathname} className="page-enter">
         {/* As páginas (menos o Início) baixam só quando abertas. */}
         <React.Suspense fallback={<div className="page-loading" aria-busy="true" />}><Outlet /></React.Suspense>
       </main>
