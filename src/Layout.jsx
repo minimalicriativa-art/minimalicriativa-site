@@ -174,14 +174,9 @@ export default function Layout() {
           <Brand />
           <SearchBox />
           <div className="header-actions">
-            {/* Os três atalhos têm a mesma estrutura: caixa do ícone (com contador) + nome. */}
-            <Link to={user ? '/minha-conta' : '/entrar'} className="header-action" aria-label={user ? `Minha conta (${firstName})` : 'Entrar na minha conta'}>
-              <span className={`header-icon ${user ? 'signed-in' : ''}`}>
-                {profile?.avatar_url ? <img src={profile.avatar_url} alt="" /> : user && firstName ? <b>{firstName[0].toUpperCase()}</b> : <UserRound />}
-              </span>
-              <span className="action-label">{user && firstName ? firstName : 'Minha conta'}</span>
-            </Link>
-            <Link to="/produtos?favoritos=1" className="header-action" aria-label={`Ver favoritos, ${liked.length}`}>
+            {/* Favoritos > Sacola > Minha conta. Mesma estrutura: caixa do ícone (com contador) + nome.
+                No celular fica só a Sacola (os outros estão no menu). */}
+            <Link to="/produtos?favoritos=1" className="header-action hide-phone" aria-label={`Ver favoritos, ${liked.length}`}>
               <span className="header-icon"><Heart />{liked.length > 0 && <span className="header-count">{liked.length}</span>}</span>
               <span className="action-label">Favoritos</span>
             </Link>
@@ -189,6 +184,12 @@ export default function Layout() {
               <span className="header-icon"><ShoppingBag />{bagCount > 0 && <span className="header-count">{bagCount}</span>}</span>
               <span className="action-label">Sacola</span>
             </button>
+            <Link to={user ? '/minha-conta' : '/entrar'} className="header-action hide-phone" aria-label={user ? `Minha conta (${firstName})` : 'Entrar na minha conta'}>
+              <span className={`header-icon ${user ? 'signed-in' : ''}`}>
+                {profile?.avatar_url ? <img src={profile.avatar_url} alt="" /> : user && firstName ? <b>{firstName[0].toUpperCase()}</b> : <UserRound />}
+              </span>
+              <span className="action-label">{user && firstName ? firstName : 'Minha conta'}</span>
+            </Link>
           </div>
         </div>
         <nav className={`main-nav ${menuOpen ? 'is-open' : ''}`} id="main-nav" aria-label="Navegação principal">

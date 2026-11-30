@@ -19,7 +19,7 @@ export const formatPhone = value => {
 }
 export const PHONE_ERROR = 'Digite o WhatsApp com DDD: 2 dígitos do DDD + 9 dígitos do número. Ex.: (85) 99951-9515'
 
-// Mensagens do Supabase traduzidas para o tom da Maré.
+// Mensagens do Supabase traduzidas para o tom da Minimali.
 export const friendly = error => {
   const code = error?.code || ''
   const text = (error?.message || '').toLowerCase()
@@ -29,7 +29,7 @@ export const friendly = error => {
   if (code === 'weak_password') return 'Escolha uma senha mais forte (misture letras e números).'
   if (code.includes('rate_limit') || text.includes('rate limit')) return 'Muitas tentativas seguidas. Espere alguns minutinhos e tente de novo.'
   if (code === 'same_password') return 'A nova senha precisa ser diferente da atual.'
-  return 'Não deu certo agora. Tente de novo em instantes. 🤍'
+  return 'Não deu certo agora. Tente de novo em instantes.'
 }
 
 export function PasswordField({ value, onChange, error, autoComplete, placeholder, label = 'Senha' }) {

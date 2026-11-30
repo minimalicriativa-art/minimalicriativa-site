@@ -126,8 +126,8 @@ export default function AvatarCropper({ file, onCancel, onConfirm }) {
         {error && <p className="login-notice is-error" role="alert">{error}</p>}
 
         <div className="avatar-crop-actions">
-          <button type="button" className="button outline" onClick={onCancel} disabled={busy}>Cancelar</button>
-          <button type="button" className="button dark" onClick={confirm} disabled={!img || busy}>{busy ? 'Salvando…' : 'Salvar foto'}</button>
+          <button type="button" className="button button-light" onClick={onCancel} disabled={busy}>Cancelar</button>
+          <button type="button" className="button" onClick={confirm} disabled={!img || busy}>{busy ? 'Salvando…' : 'Salvar foto'}</button>
         </div>
       </div>
     </div>

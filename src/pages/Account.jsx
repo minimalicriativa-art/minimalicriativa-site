@@ -8,6 +8,7 @@ import { products } from '../products.js'
 import { supabase } from '../supabase.js'
 import AvatarCropper from './AvatarCropper.jsx'
 import { backHere, emailOk, formatPhone, friendly, PasswordField, PHONE_ERROR, phoneDigits, phoneOk } from './authShared.jsx'
+import './login.css'
 import './account.css'
 
 // Minha conta (cliente logada): cabeçalho com foto, abas Perfil / Favoritos / E-mail e senha
@@ -81,11 +82,11 @@ function useAvatarUpload() {
       if (error) throw error
       await saveUrl(`${supabase.storage.from('avatares').getPublicUrl(path).data.publicUrl}?v=${Date.now()}`)
       setPicked(null)
-      setNotice({ type: 'ok', text: 'Foto atualizada! 📸' })
+      setNotice({ type: 'ok', text: 'Foto atualizada!' })
     } catch (error) {
       console.warn('Foto de perfil:', error)
       setPicked(null)
-      setNotice({ type: 'error', text: 'Não deu para enviar a foto agora. Tente de novo. 🤍' })
+      setNotice({ type: 'error', text: 'Não deu para enviar a foto agora. Tente de novo.' })
     } finally {
       setBusy(false)
     }
@@ -98,7 +99,7 @@ function useAvatarUpload() {
       await saveUrl(null)
       setNotice({ type: 'ok', text: 'Foto removida.' })
     } catch {
-      setNotice({ type: 'error', text: 'Não deu para remover agora. Tente de novo. 🤍' })
+      setNotice({ type: 'error', text: 'Não deu para remover agora. Tente de novo.' })
     } finally {
       setBusy(false)
     }
@@ -127,7 +128,7 @@ function ProfileTab({ avatar, goTo }) {
   const save = async event => {
     event.preventDefault()
     const phone = phoneDigits(form.phone)
-    if (form.full_name.trim().length < 2) { setNotice({ type: 'error', text: 'Conta pra gente o seu nome 🤍' }); return }
+    if (form.full_name.trim().length < 2) { setNotice({ type: 'error', text: 'Conta pra gente o seu nome ♡' }); return }
     if (phone && !phoneOk(phone)) { setNotice({ type: 'error', text: PHONE_ERROR }); return }
     setBusy(true)
     const changes = { full_name: form.full_name.trim(), phone: phone || null }
@@ -135,7 +136,7 @@ function ProfileTab({ avatar, goTo }) {
     setBusy(false)
     if (error) { setNotice({ type: 'error', text: friendly(error) }); return }
     setProfile(p => ({ ...p, ...changes }))
-    setNotice({ type: 'ok', text: 'Dados salvos! 🤎' })
+    setNotice({ type: 'ok', text: 'Dados salvos!' })
   }
 
   const set = key => event => {
@@ -165,13 +166,13 @@ function ProfileTab({ avatar, goTo }) {
           </label>
           <div className="acc-field">
             <span>Tipo de conta</span>
-            <div className="acc-input readonly"><p className="acc-status"><i />{profile?.role === 'admin' ? 'Administradora da loja' : 'Cliente Maré'}</p></div>
+            <div className="acc-input readonly"><p className="acc-status"><i />{profile?.role === 'admin' ? 'Administradora da loja' : 'Cliente Minimali'}</p></div>
           </div>
         </div>
 
         <Notice notice={notice} />
         <div className="acc-actions">
-          <button className="button dark small" type="submit" disabled={busy || !dirty}><Save /> {busy ? 'Salvando…' : 'Salvar alterações'}</button>
+          <button className="button" type="submit" disabled={busy || !dirty}><Save /> {busy ? 'Salvando…' : 'Salvar alterações'}</button>
         </div>
 
         <div className="acc-photo-row">
@@ -181,8 +182,8 @@ function ProfileTab({ avatar, goTo }) {
             <small>JPG, PNG ou WEBP · Máx. 5 MB</small>
           </div>
           <div className="acc-photo-buttons">
-            <button type="button" className="button dark small" onClick={avatar.pick} disabled={avatar.busy}><Camera /> {avatar.busy ? 'Enviando…' : avatar.has ? 'Alterar foto' : 'Adicionar foto'}</button>
-            {avatar.has && <button type="button" className="button outline small" onClick={avatar.remove} disabled={avatar.busy}><Trash2 /> Remover</button>}
+            <button type="button" className="button" onClick={avatar.pick} disabled={avatar.busy}><Camera /> {avatar.busy ? 'Enviando…' : avatar.has ? 'Alterar foto' : 'Adicionar foto'}</button>
+            {avatar.has && <button type="button" className="button button-light" onClick={avatar.remove} disabled={avatar.busy}><Trash2 /> Remover</button>}
           </div>
         </div>
         <Notice notice={avatar.notice} />
@@ -201,13 +202,13 @@ function FavoritesTab() {
       <div className="acc-body">
         {favorites.length ? (
           <div className="acc-fav-grid">
-            {favorites.map((p, i) => <ProductCard key={p.id} product={p} index={i} sizes="(max-width: 900px) 42vw, 200px" />)}
+            {favorites.map((p, i) => <ProductCard key={p.id} product={p} index={i} />)}
           </div>
         ) : (
           <div className="acc-empty">
             <Heart />
-            <p>Toque no coração das peças que você amar — elas ficam guardadas aqui.</p>
-            <Link className="button dark small" to="/produtos">Ver peças</Link>
+            <p>Toque no coração dos produtos que você amar: eles ficam guardados aqui.</p>
+            <Link className="button" to="/produtos">Ver produtos</Link>
           </div>
         )}
       </div>
@@ -236,7 +237,7 @@ function AccessTab() {
     setEmailBusy(false)
     if (error) { setEmailNotice({ type: 'error', text: friendly(error) }); return }
     setEmail('')
-    setEmailNotice({ type: 'ok', text: 'Quase lá! Enviamos um link de confirmação. A troca só vale depois que você clicar nele. 💌' })
+    setEmailNotice({ type: 'ok', text: 'Quase lá! Enviamos um link de confirmação. A troca só vale depois que você clicar nele.' })
   }
 
   const setP = key => event => { setPass(p => ({ ...p, [key]: event.target.value })); setPassErrors(e => ({ ...e, [key]: null })); setPassNotice(null) }
@@ -257,7 +258,7 @@ function AccessTab() {
     setPassBusy(false)
     if (error) { setPassNotice({ type: 'error', text: friendly(error) }); return }
     setPass({ atual: '', nova: '', repetir: '' })
-    setPassNotice({ type: 'ok', text: 'Senha alterada! 🔒' })
+    setPassNotice({ type: 'ok', text: 'Senha alterada!' })
   }
 
   return (
@@ -271,7 +272,7 @@ function AccessTab() {
             <input type="email" value={email} onChange={e => { setEmail(e.target.value); setEmailNotice(null) }} autoComplete="email" placeholder="seuemail@exemplo.com" />
           </label>
           <Notice notice={emailNotice} />
-          <button className="button dark small" type="submit" disabled={emailBusy}><Mail /> {emailBusy ? 'Enviando…' : 'Enviar confirmação'}</button>
+          <button className="button" type="submit" disabled={emailBusy}><Mail /> {emailBusy ? 'Enviando…' : 'Enviar confirmação'}</button>
         </form>
       </section>
 
@@ -284,7 +285,7 @@ function AccessTab() {
             <PasswordField label="Repetir nova senha" value={pass.repetir} onChange={setP('repetir')} error={passErrors.repetir} autoComplete="new-password" placeholder="Digite de novo" />
           </div>
           <Notice notice={passNotice} />
-          <button className="button dark small" type="submit" disabled={passBusy}><KeyRound /> {passBusy ? 'Salvando…' : 'Salvar nova senha'}</button>
+          <button className="button" type="submit" disabled={passBusy}><KeyRound /> {passBusy ? 'Salvando…' : 'Salvar nova senha'}</button>
         </form>
       </section>
     </>
@@ -310,9 +311,9 @@ export default function Account() {
 
   const quick = [
     isAdmin && { key: 'painel', to: '/painel-loja', Icon: LayoutGrid, title: 'Painel da loja', text: 'Produtos, textos e acessos', accent: true },
-    { key: 'favoritos', onClick: () => goTo('favoritos'), Icon: Heart, title: 'Meus favoritos', text: liked.length ? `${liked.length} ${liked.length === 1 ? 'peça guardada' : 'peças guardadas'}` : 'Nenhuma peça ainda' },
+    { key: 'favoritos', onClick: () => goTo('favoritos'), Icon: Heart, title: 'Meus favoritos', text: liked.length ? `${liked.length} ${liked.length === 1 ? 'produto guardado' : 'produtos guardados'}` : 'Nenhum produto ainda' },
     { key: 'acesso', onClick: () => goTo('acesso'), Icon: LockKeyhole, title: 'E-mail e senha', text: 'Altere seus dados de acesso' },
-    { key: 'whats', href: whatsappLink(helloMessage), Icon: WhatsApp, title: 'Fale com a Maré', text: 'Tire dúvidas pelo WhatsApp' },
+    { key: 'whats', href: whatsappLink(helloMessage), Icon: WhatsApp, title: 'Fale com a Minimali', text: 'Tire dúvidas pelo WhatsApp' },
     { key: 'sair', onClick: signOut, Icon: LogOut, title: 'Sair da conta', text: 'Encerrar sessão' },
   ].filter(Boolean)
 
@@ -320,24 +321,24 @@ export default function Account() {
     <div className="acc-page">
       {avatar.input}
       <section className="acc-hero">
-        <div className="shell acc-hero-inner">
+        <div className="container acc-hero-inner">
           <button type="button" className="acc-hero-photo" onClick={avatar.pick} disabled={avatar.busy} aria-label="Alterar foto de perfil">
             <Avatar profile={profile} user={user} className="large" />
             <span className="acc-camera"><Camera /></span>
           </button>
           <div className="acc-hero-text">
             <h1>{name} <span className="acc-online"><i />Online</span></h1>
-            <p>{isAdmin ? 'Administradora da loja' : 'Cliente Maré'}{since ? ` · desde ${since}` : ''}</p>
+            <p>{isAdmin ? 'Administradora da loja' : 'Cliente Minimali'}{since ? ` · desde ${since}` : ''}</p>
           </div>
           <div className="acc-hero-buttons">
-            <button type="button" className="button dark small" onClick={avatar.pick} disabled={avatar.busy}><Camera /> {avatar.busy ? 'Enviando…' : 'Alterar foto'}</button>
+            <button type="button" className="button" onClick={avatar.pick} disabled={avatar.busy}><Camera /> {avatar.busy ? 'Enviando…' : 'Alterar foto'}</button>
             {isAdmin
-              ? <Link className="button outline small" to="/painel-loja"><LayoutGrid /> Painel da loja</Link>
-              : <Link className="button outline small" to="/produtos"><Heart /> Ver peças</Link>}
+              ? <Link className="button button-light" to="/painel-loja"><LayoutGrid /> Painel da loja</Link>
+              : <Link className="button button-light" to="/produtos"><Heart /> Ver produtos</Link>}
           </div>
         </div>
 
-        <div className="shell">
+        <div className="container">
           <nav className="acc-tabs" role="tablist" aria-label="Seções da conta">
             {TABS.map(({ id, label, Icon }) => (
               <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'active' : ''} onClick={() => goTo(id)}>
@@ -349,7 +350,7 @@ export default function Account() {
       </section>
 
       <div className="acc-content">
-        <div className="shell acc-layout">
+        <div className="container acc-layout">
           <div className="acc-main" key={tab}>
             {tab === 'perfil' && <ProfileTab avatar={avatar} goTo={goTo} />}
             {tab === 'favoritos' && <FavoritesTab />}

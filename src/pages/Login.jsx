@@ -3,11 +3,13 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ChevronLeft, KeyRound, LogIn, Mail, ShoppingBag, UserPlus } from 'lucide-react'
 import { orderLink, takePendingOrder } from '../checkout.jsx'
 import { usePageTitle, useShop } from '../shop.jsx'
-import { HandHeart, WhatsApp } from '../ui.jsx'
+import { WhatsApp } from '../ui.jsx'
 import { helloMessage, whatsappLink } from '../store.js'
 import { supabase } from '../supabase.js'
 import { backHere, emailOk, formatPhone, friendly, PasswordField, PHONE_ERROR, phoneDigits, phoneOk } from './authShared.jsx'
 import Account from './Account.jsx'
+import { products } from '../products.js'
+import './login.css'
 
 // Login / criar conta / recuperar senha — tudo pelo Supabase Auth. Logada, mostra Minha conta (Account.jsx).
 // O nome vai em options.data.full_name: o banco cria o perfil (public.profiles) sozinho.
@@ -33,7 +35,7 @@ function AuthForm({ checkout }) {
   const submit = async event => {
     event.preventDefault()
     const next = {}
-    if (isSignup && form.nome.trim().length < 2) next.nome = 'Conta pra gente o seu nome 🤍'
+    if (isSignup && form.nome.trim().length < 2) next.nome = 'Conta pra gente o seu nome ♡'
     if (isSignup && !phoneOk(form.whatsapp)) next.whatsapp = PHONE_ERROR
     if (!emailOk(form.email)) next.email = 'Digite um e-mail válido.'
     if (!isForgot && form.senha.length < (isSignup ? 8 : 1)) next.senha = isSignup ? 'A senha precisa ter pelo menos 8 caracteres.' : 'Digite sua senha.'
@@ -48,7 +50,7 @@ function AuthForm({ checkout }) {
       if (isForgot) {
         const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: backHere() })
         if (error) throw error
-        setNotice({ type: 'ok', text: 'Se esse e-mail tiver conta, enviamos um link para criar uma nova senha. Confira também o spam. 💌' })
+        setNotice({ type: 'ok', text: 'Se esse e-mail tiver conta, enviamos um link para criar uma nova senha. Confira também o spam.' })
       } else if (isSignup) {
         const { data, error } = await supabase.auth.signUp({
           email, password: form.senha,
@@ -59,7 +61,7 @@ function AuthForm({ checkout }) {
         if (data.user && !data.user.identities?.length) throw { code: 'user_already_exists' }
         if (data.session && checkout) return // a página (Login) finaliza o pedido ao ver a sessão
         if (data.session) { navigate('/', { replace: true }); return }
-        setNotice({ type: 'ok', text: 'Conta criada! Enviamos um link de confirmação para o seu e-mail. É só clicar nele para entrar. 🌊' })
+        setNotice({ type: 'ok', text: 'Conta criada! Enviamos um link de confirmação para o seu e-mail. É só clicar nele para entrar. ✨' })
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password: form.senha })
         if (error) throw error
@@ -88,12 +90,12 @@ function AuthForm({ checkout }) {
       {checkout && !isForgot && (
         <p className="login-checkout" role="status">
           <ShoppingBag />
-          <span><b>Falta só isso para finalizar!</b> {isSignup ? 'Crie sua conta' : 'Entre na sua conta'} e seu pedido vai pronto para o WhatsApp da Maré.</span>
+          <span><b>Falta só isso para enviar seu pedido!</b> {isSignup ? 'Crie sua conta' : 'Entre na sua conta'} e ele vai pronto para o WhatsApp da Minimali.</span>
         </p>
       )}
 
       <h2>{isForgot ? 'Recuperar senha' : isSignup ? 'Criar sua conta' : 'Entrar na sua conta'}</h2>
-      <p className="login-sub">{isForgot ? 'Enviaremos um link para criar uma nova senha.' : isSignup ? 'Leva menos de um minuto. 💕' : 'Use seu e-mail e senha para acessar.'}</p>
+      <p className="login-sub">{isForgot ? 'Enviaremos um link para criar uma nova senha.' : isSignup ? 'Leva menos de um minuto. ♡' : 'Use seu e-mail e senha para acessar.'}</p>
 
       <form onSubmit={submit} noValidate key={mode}>
         {isSignup && (
@@ -121,11 +123,11 @@ function AuthForm({ checkout }) {
             autoComplete={isSignup ? 'new-password' : 'current-password'} placeholder={isSignup ? 'Mínimo de 8 caracteres' : 'Sua senha'} />
         )}
 
-        {mode === 'entrar' && <button type="button" className="login-forgot link-button" onClick={() => switchMode('esqueci')}>Esqueci minha senha</button>}
+        {mode === 'entrar' && <button type="button" className="login-forgot" onClick={() => switchMode('esqueci')}>Esqueci minha senha</button>}
 
         {notice && <p className={`login-notice ${notice.type === 'error' ? 'is-error' : ''}`} role={notice.type === 'error' ? 'alert' : 'status'}>{notice.text}</p>}
 
-        <button className="button dark login-submit" type="submit" disabled={busy}>
+        <button className="button login-submit" type="submit" disabled={busy}>
           {busy ? 'Aguarde…' : isForgot ? <><Mail /> Enviar link</> : isSignup ? <><UserPlus /> Criar minha conta</> : <><LogIn /> Entrar</>}
         </button>
       </form>
@@ -138,7 +140,7 @@ function AuthForm({ checkout }) {
       )}
 
       <div className="login-or"><span>ou</span></div>
-      <a className="button outline login-whats" href={whatsappLink(helloMessage)} target="_blank" rel="noreferrer"><WhatsApp /> Fale com a Maré</a>
+      <a className="button button-light login-whats" href={whatsappLink(helloMessage)} target="_blank" rel="noreferrer"><WhatsApp /> Fale com a Minimali</a>
     </div>
   )
 }
@@ -160,7 +162,7 @@ function NewPassword() {
     const { error: err } = await supabase.auth.updateUser({ password: senha })
     setBusy(false)
     if (err) { setNotice({ type: 'error', text: friendly(err) }); return }
-    setNotice({ type: 'ok', text: 'Senha atualizada! 🤎' })
+    setNotice({ type: 'ok', text: 'Senha atualizada!' })
     setTimeout(() => { endRecovery(); navigate('/', { replace: true }) }, 1500) // senha nova: vai para o Início
   }
 
@@ -171,7 +173,7 @@ function NewPassword() {
       <form onSubmit={submit} noValidate>
         <PasswordField label="Nova senha" value={senha} onChange={e => { setSenha(e.target.value); setError(null) }} error={error} autoComplete="new-password" placeholder="Mínimo de 8 caracteres" />
         {notice && <p className={`login-notice ${notice.type === 'error' ? 'is-error' : ''}`} role="status">{notice.text}</p>}
-        <button className="button dark login-submit" type="submit" disabled={busy}><KeyRound /> {busy ? 'Salvando…' : 'Salvar nova senha'}</button>
+        <button className="button login-submit" type="submit" disabled={busy}><KeyRound /> {busy ? 'Salvando…' : 'Salvar nova senha'}</button>
       </form>
     </div>
   )
@@ -184,13 +186,13 @@ function OrderReady({ link, opened }) {
     <section className="order-ready">
       <div className="order-ready-card">
         <span className="order-ready-icon"><WhatsApp /></span>
-        <p className="eyebrow">Conta pronta 🤍</p>
+        <p className="eyebrow">Conta pronta ♡</p>
         <h1>Seu pedido está pronto!</h1>
         <p>{opened
-          ? 'Abrimos o WhatsApp da Maré com seu pedido completo. É só tocar em enviar por lá. Se a conversa não abriu, use o botão abaixo.'
-          : 'Toque no botão abaixo para enviar seu pedido completo para o WhatsApp da Maré.'}</p>
-        <a className="button whatsapp big" href={link} target="_blank" rel="noreferrer"><WhatsApp /> Enviar pedido no WhatsApp</a>
-        <Link className="button outline" to="/produtos">Continuar navegando</Link>
+          ? 'Abrimos o WhatsApp da Minimali com seu pedido completo. É só tocar em enviar por lá. Se a conversa não abriu, use o botão abaixo.'
+          : 'Toque no botão abaixo para enviar seu pedido completo para o WhatsApp da Minimali.'}</p>
+        <a className="button button-whatsapp" href={link} target="_blank" rel="noreferrer"><WhatsApp /> Enviar pedido no WhatsApp</a>
+        <Link className="button button-light" to="/produtos">Continuar navegando</Link>
       </div>
     </section>
   )
@@ -227,6 +229,9 @@ export default function Login() {
     })()
   }, [finishing]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Fotos do catálogo no painel da esquerda (até 3).
+  const photos = products.flatMap(p => p.media.map(m => m.still)).slice(0, 3)
+
   if (order) return <OrderReady {...order} />
   if (finishing) return <section className="login-page"><p className="login-sub" role="status">Preparando seu pedido…</p></section>
   if (authReady && view === 'conta') return <Account />
@@ -234,13 +239,13 @@ export default function Login() {
   return (
     <section className={`login-page ${checkout ? 'is-checkout' : ''}`}>
       <div className="login-brand">
-        <span className="login-script" aria-hidden="true">maré</span>
+        <span className="login-mark" aria-hidden="true">✳</span>
         <div className="login-brand-inner">
-          <p className="eyebrow">Sua conta Maré</p>
-          <h1>Faça parte<br /><em>da nossa história.</em></h1>
+          <p className="eyebrow">Sua conta Minimali</p>
+          <h1>Cada detalhe<br /><em>começa com você.</em></h1>
           <div className="login-photos" aria-hidden="true">
-            {['04-01', '02-01', '08-01'].map(id => <img key={id} src={`/img/produtos/${id}-480.webp`} alt="" />)}
-            <p>Vista sua melhor versão<HandHeart className="hand-heart small" /></p>
+            {photos.map(src => <img key={src} src={src} alt="" />)}
+            <p>Guarde seus favoritos ♡</p>
           </div>
         </div>
       </div>
