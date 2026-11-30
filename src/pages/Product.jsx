@@ -24,7 +24,7 @@ function Gallery({ product }) {
             <button key={item.src} type="button" aria-pressed={i === active} onClick={() => setActive(i)}
               aria-label={item.type === 'video' ? 'Ver vídeo' : `Ver foto ${i + 1}`}>
               <img src={item.still} alt="" loading="lazy" decoding="async" />
-              {item.type === 'video' && <span className="thumb-play" aria-hidden="true">▶</span>}
+              {item.type === 'video' && <span className="thumb-video" aria-hidden="true"><span className="thumb-video-icon"><svg viewBox="0 0 24 24"><path d="M8.5 5.5v13l10-6.5z" /></svg></span><span className="thumb-video-label">Vídeo</span></span>}
             </button>
           ))}
         </div>
