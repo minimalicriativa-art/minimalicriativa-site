@@ -422,6 +422,6 @@ a.footer-contact:hover strong{color:var(--brand)}
 /* Redes sociais nas cores oficiais de cada marca */
 .social-links a{width:2.75rem;height:2.75rem;display:grid;place-items:center;border-radius:50%;color:#fff;transition:transform .25s var(--ease-out),box-shadow .25s}
 .social-links a:hover{transform:translateY(-.15rem)}
-.social-links svg{width:1.3rem;height:1.3rem}
+.social-links svg{width:1.55rem;height:1.55rem}
 .social-instagram{background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285aeb 90%);box-shadow:0 .4rem 1rem rgb(214 36 159/25%)}
 .social-whatsapp{background:#1fb95a;box-shadow:0 .4rem 1rem rgb(31 185 90/25%)}
