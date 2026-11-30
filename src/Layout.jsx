@@ -146,7 +146,7 @@ export default function Layout() {
   const location = useLocation()
   const navigationType = useNavigationType()
   const [menuOpen, setMenuOpen] = useState(false)
-  const { bagCount, openBag, toast, dismissToast, user, profile, liked } = useShop()
+  const { bagCount, bagOpen, openBag, toast, dismissToast, user, profile, liked } = useShop()
   const firstName = (profile?.full_name || user?.user_metadata?.full_name || '').trim().split(/\s+/)[0]
   useRevealObserver()
 
@@ -251,7 +251,7 @@ export default function Layout() {
 
       <BagDrawer />
 
-      {toast && (
+      {toast && !bagOpen && (
         <div className="toast visible" key={toast.key} role="status">
           <span><b>{toast.name}</b> foi para a sacola</span>
           <button onClick={() => { dismissToast(); openBag() }}>Ver sacola</button>
