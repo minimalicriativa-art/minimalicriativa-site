@@ -293,7 +293,7 @@ main{min-height:60vh;outline:0}
 .toast button{border:0;background:transparent;color:#ffd1e3;font-weight:650}
 /* Rodapé */
 .footer-bottom nav a{color:inherit}
-.footer-credit{padding-block:0 1.125rem}
+.footer-credit{padding-block:0 22px}
 /* Página não encontrada */
 .not-found{padding-block:clamp(4rem,10vw,7rem);text-align:center}
 .not-found h1{margin:0 0 1rem;font:400 clamp(2rem,4vw,3rem)/1.1 var(--display);letter-spacing:-.04em}
