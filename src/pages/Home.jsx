@@ -32,9 +32,6 @@ export default function Home() {
         {highlight && (
           <div className="home-hero-photo">
             <img src={highlight.media[0].still} width="896" height="1200" alt={highlight.name} fetchPriority="high" />
-            <Link className="home-hero-tag" to={`/produto/${highlight.slug}`}>
-              {highlight.badge && <small>{highlight.badge}</small>}{highlight.name}
-            </Link>
           </div>
         )}
       </section>

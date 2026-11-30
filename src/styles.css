@@ -83,9 +83,6 @@ address.footer-location strong{color:var(--ink)}
 .home-hero-note{margin:2rem 0 0;display:flex;align-items:center;gap:.5rem;color:var(--muted);font-size:.8rem}
 .home-hero-photo{position:relative;min-height:22rem;overflow:hidden}
 .home-hero-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.home-hero-tag{position:absolute;left:1.5rem;bottom:1.5rem;display:grid;padding:.75rem 1rem;border-radius:.75rem;background:rgb(255 255 255/94%);box-shadow:var(--shadow);font-size:.875rem;font-weight:650}
-.home-hero-tag small{color:var(--brand);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase}
-.home-hero-tag:hover{color:var(--brand)}
 .service-strip{border-bottom:1px solid var(--line)}
 .service-strip-inner{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.75rem 2rem;padding-block:1.1rem;color:var(--text);font-size:.85rem}
 .service-strip-inner span{display:flex;align-items:center;gap:.6rem}
@@ -158,7 +155,7 @@ a.contact-card:hover{transform:translateY(-.25rem);box-shadow:var(--shadow)}
 .pdp-tab-list{display:flex;gap:1.75rem;overflow-x:auto;border-bottom:1px solid var(--line)}
 .pdp-tab-list button{flex:none;min-height:3rem;border:0;border-bottom:2px solid transparent;padding:0;background:transparent;color:var(--muted);font-size:.9rem}
 .pdp-tab-list button[aria-selected=true]{border-color:var(--brand);color:var(--brand);font-weight:650}
-.pdp-tab-panel{max-width:46rem;padding-block:1.5rem;color:var(--text)}
+.pdp-tab-panel{padding-block:1.5rem;color:var(--text)}
 .pdp-tab-panel p{margin:0 0 1rem}
 .spec-list{display:grid;margin:0;padding:0;list-style:none}
 .spec-list li{display:flex;justify-content:space-between;gap:1rem;padding-block:.75rem;border-bottom:1px solid var(--line)}
@@ -352,3 +349,6 @@ main{min-height:60vh;outline:0}
 .thumb-video-label{border-radius:99px;padding:.1rem .45rem;background:#fff;color:var(--brand);font-size:.62rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
 @keyframes video-pulse{from{transform:scale(.85);opacity:.9}to{transform:scale(1.35);opacity:0}}
 @media(max-width:50rem){.thumb-video-icon{width:1.6rem;height:1.6rem}.thumb-video-icon svg{width:.8rem;height:.8rem}.thumb-video-label{font-size:.55rem}}
+/* Logo do WhatsApp é preenchido (o padrão dos ícones é só contorno) */
+svg.icon-whatsapp{fill:currentColor;stroke:none}
+.whatsapp-float svg.icon-whatsapp{width:1.85rem;height:1.85rem}
