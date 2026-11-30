@@ -1,46 +1,39 @@
 # Minimali Criativa
 
-Loja demonstrativa em **HTML5, CSS3 e JavaScript puro**, sem frameworks, instalação de dependências ou etapa de build.
+Loja da Minimali Criativa (personalizados, papelaria e presentes), em React + Vite, conectada ao Supabase. Os pedidos são fechados pelo WhatsApp.
 
-## Visualizar
+## Desenvolvimento
 
-Use `node preview.cjs` e acesse `http://localhost:4173` (com URLs limpas, como na Hostinger). O Apache do XAMPP também serve a pasta, desde que o `.htaccess` esteja habilitado.
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # gera dist/ (site pronto) e dist/sitemap.xml
+```
+
+As chaves do Supabase ficam em `.env` (`VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY`). A chave *publishable* é pública por natureza; quem protege os dados são as regras RLS do banco. **Nunca** coloque a chave `secret`/`service_role` no `.env`.
 
 ## Páginas
 
-Início, Produtos, Categorias, Personalizados, Lembrancinhas, Canecas e Contato são páginas próprias, e cada produto tem a sua (`produto?id=...`). Os `.html` da raiz são gerados por `node tools/montar-paginas.cjs` a partir de `src/layout.html` (partes comuns), `src/paginas/` (conteúdo de cada página) e `src/partes/` (trechos reutilizados). Detalhes em `CLAUDE.md`.
+| Endereço | Página |
+| --- | --- |
+| `/` | Início |
+| `/produtos` | Catálogo com filtros (`?categoria=`, `?busca=`, `?favoritos=1`) |
+| `/produto/:slug` | Página de cada produto |
+| `/categorias` | Todas as categorias |
+| `/lembrancinhas`, `/canecas`… | Categorias marcadas para aparecer no menu |
+| `/personalizados`, `/contato` | Como personalizar e canais de contato |
+| `/entrar`, `/minha-conta` | Login, cadastro e conta do cliente |
+| `/politica-de-privacidade`, `/termos-de-uso` | Páginas institucionais |
+| `/painel-loja` | Painel da loja (só administradores) |
 
-## Publicar na Hostinger
+## Publicação (Hostinger)
 
-O site é publicado pelo Git: o domínio `minimalicriativa.com.br` está vinculado ao repositório `minimalicriativa-art/minimalicriativa-site` (branch `main`). Cada push na `main` dispara o webhook da Hostinger, que atualiza a `public_html`. Não envie arquivos manualmente pelo Gerenciador de Arquivos, porque o próximo deploy pode sobrescrevê-los.
+A cada push no `main`, o GitHub Actions (`.github/workflows/publicar-site.yml`) gera o site e coloca a pasta `dist` no ramo `site-publicado`. A Hostinger fica ligada a esse ramo e publica sozinha. O `.htaccess` em `public/` faz as rotas do React abrirem direto pelo link.
 
-O `.htaccess` impede o acesso público a este README, ao servidor de prévia e às migrações do Supabase.
+## Banco de dados
 
-## O que já funciona
+Todo o esquema está em `supabase/migrations/`. Para aplicar uma migração: `node tools/rodar-sql.mjs supabase/migrations/<arquivo>.sql`.
 
-- Layout responsivo, navegação por categorias e menu móvel.
-- Busca sem distinção de acentos, abas de queridinhos e novidades e ordenação por nome e preço.
-- Detalhes dos produtos, notas de personalização e seleção de quantidade.
-- Favoritos e sacola persistidos no `localStorage`, incluindo remoção e atualização de quantidades.
-- Revisão da seleção e tratamento de catálogo e sacola vazios.
-- Modais com navegação por teclado, fechamento com Escape e foco controlado pelo elemento `dialog` nativo.
+## Fotos e vídeos dos produtos
 
-## Revisão de UI/UX
-
-A interface recebeu uma revisão completa de hierarquia, contraste, legibilidade, espaçamento e uso no celular. Textos essenciais usam tamanhos mais confortáveis; botões e controles têm áreas de toque maiores; o catálogo exibe contagem de resultados, categorias, ordenação e mensagens específicas para buscas e favoritos vazios. O fluxo entre produto, sacola e revisão preserva o contexto e devolve o foco ao controle de origem para facilitar a navegação por teclado.
-
-## Conteúdo provisório
-
-O catálogo de `js/catalog.js` contém exemplos e valores demonstrativos baseados na referência. Todas as áreas de fotografia usam blocos de cor pastel com o texto `PLACEHOLDER`, incluindo banners, produtos, detalhes e sacola. A cor de cada produto é configurada em `placeholderColor` no catálogo; as cores dos banners ficam no HTML. Alguns exemplos adicionais de canecas e papelaria têm valores apenas ilustrativos. A marca foi representada em texto e formas SVG.
-
-Não existe checkout real, cobrança, cadastro, autenticação ou envio de pedido. Nenhum telefone, prazo de entrega ou política comercial foi inventado. A revisão da sacola informa explicitamente que os pedidos ainda não estão disponíveis.
-
-## Integração com Supabase
-
-O catálogo é carregado da tabela `public.products` do Supabase por `js/supabase.js`, usando somente a chave publicável. A tabela tem RLS habilitado: visitantes podem ler apenas produtos ativos e não podem cadastrar, editar ou excluir registros.
-
-`js/catalog.js` permanece como contingência para manter a vitrine disponível se a API estiver temporariamente indisponível. A migração versionada está em `supabase/migrations/`.
-
-A precificação final, estoque, envio e criação de pedidos ainda precisarão de validação no backend; valores enviados pelo navegador nunca devem autorizar cobranças. A chave `service_role` não deve ser incluída no frontend.
-
-Antes do lançamento comercial, confirmar catálogo, fotos, preços, dados de contato, modalidades de personalização, frete, prazos, políticas e fluxo de pagamento.
+Veja `CLAUDE.md`, seção "Mídias de produtos": toda mídia passa por `tools/otimizar-midia.py` antes de ir para o site.

@@ -1,11 +1,11 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate, useNavigationType, useSearchParams } from 'react-router-dom'
-import { ArrowRight, Heart, MapPin, Menu, Minus, Plus, Search, ShoppingBag, Trash2, UserRound, X } from 'lucide-react'
+import { ArrowRight, Heart, MapPin, Menu, Minus, Plus, Search, ShoppingBag, Sparkles, Trash2, Truck, UserRound, X } from 'lucide-react'
 import { useRevealObserver, useShop } from './shop.jsx'
 import { Brand, DigitalTag, Instagram, WhatsApp } from './ui.jsx'
 import { helloMessage, store, whatsappLink } from './store.js'
 import { CheckoutButton } from './checkout.jsx'
-import { activeCategories, categoryUrl, formatPrice, productUrl } from './products.js'
+import { activeCategories, categoryBySlug, categoryUrl, formatPrice, productUrl, products } from './products.js'
 import { hasSupabase, restRpc } from './supabaseLazy.js'
 import { legalPages } from './legalPages.js'
 import AlphaCredit from './alpha-credit/AlphaCredit.jsx'
@@ -20,22 +20,88 @@ const navItems = () => [
   { label: 'Contato', to: '/contato' },
 ]
 
-function SearchBox({ onDone }) {
+// Busca sem acento e sem diferença de maiúsculas, em nome, frase, descrição e categoria.
+const normalize = text => String(text || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+export const searchProducts = term => {
+  const words = normalize(term).split(/\s+/).filter(Boolean)
+  if (!words.length) return []
+  return products.filter(p => {
+    const haystack = normalize(`${p.name} ${p.label} ${p.description} ${categoryBySlug(p.categorySlug)?.name}`)
+    return words.every(word => haystack.includes(word))
+  })
+}
+
+// Campo de busca com resultados em tempo real: a lista aparece enquanto a pessoa digita.
+// Setas escolhem, Enter abre (ou vai para o catálogo filtrado), Esc fecha.
+const LIVE_LIMIT = 6
+function SearchBox() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const [term, setTerm] = useState(params.get('busca') || '')
+  const [open, setOpen] = useState(false)
+  const [active, setActive] = useState(-1)
+  const box = useRef(null)
   useEffect(() => { setTerm(params.get('busca') || '') }, [params])
+  useEffect(() => {
+    const close = event => { if (!box.current?.contains(event.target)) setOpen(false) }
+    document.addEventListener('pointerdown', close)
+    return () => document.removeEventListener('pointerdown', close)
+  }, [])
+
+  const results = searchProducts(term)
+  const shown = results.slice(0, LIVE_LIMIT)
+  const showList = open && term.trim().length > 0
+  const goToCatalog = () => navigate(term.trim() ? `/produtos?busca=${encodeURIComponent(term.trim())}` : '/produtos')
+  const finish = () => { setOpen(false); setActive(-1) }
+
   const submit = event => {
     event.preventDefault()
-    navigate(term.trim() ? `/produtos?busca=${encodeURIComponent(term.trim())}` : '/produtos')
-    onDone?.()
+    if (showList && shown[active]) navigate(productUrl(shown[active]))
+    else goToCatalog()
+    finish()
   }
+  const onKeyDown = event => {
+    if (event.key === 'Escape') { finish(); return }
+    if (!showList || !shown.length) return
+    if (event.key === 'ArrowDown') { event.preventDefault(); setActive(i => (i + 1) % shown.length) }
+    if (event.key === 'ArrowUp') { event.preventDefault(); setActive(i => (i <= 0 ? shown.length : i) - 1) }
+  }
+
   return (
-    <form className="search-form" role="search" onSubmit={submit}>
-      <input type="search" value={term} onChange={e => setTerm(e.target.value)} maxLength={100} enterKeyHint="search"
-        aria-label="Buscar produtos" placeholder="O que vamos criar para você?" />
-      <button aria-label="Buscar"><Search aria-hidden="true" /></button>
-    </form>
+    <div className="search-box" ref={box}>
+      <form className="search-form" role="search" onSubmit={submit}>
+        <input type="search" value={term} maxLength={100} enterKeyHint="search" autoComplete="off"
+          onChange={e => { setTerm(e.target.value); setOpen(true); setActive(-1) }}
+          onFocus={() => setOpen(true)} onKeyDown={onKeyDown}
+          role="combobox" aria-expanded={showList} aria-controls="search-results" aria-autocomplete="list"
+          aria-activedescendant={active >= 0 ? `busca-${active}` : undefined}
+          aria-label="Buscar produtos" placeholder="O que vamos criar para você?" />
+        <button aria-label="Buscar"><Search aria-hidden="true" /></button>
+      </form>
+      {showList && (
+        <div className="search-results" id="search-results" role="listbox" aria-label="Resultados da busca">
+          {shown.length ? shown.map((product, i) => (
+            <Link key={product.id} id={`busca-${i}`} role="option" aria-selected={i === active}
+              className={`search-result ${i === active ? 'is-active' : ''}`} to={productUrl(product)} onClick={finish}
+              onPointerEnter={() => setActive(i)}>
+              {product.media[0] ? <img src={product.media[0].still} alt="" /> : <span className="image-placeholder" />}
+              <span className="search-result-text">
+                <strong>{product.name}</strong>
+                <small>{categoryBySlug(product.categorySlug)?.name}{product.digital ? ' · Arquivo digital' : ''}</small>
+              </span>
+              <span className="search-result-price">{formatPrice(product.price)}</span>
+            </Link>
+          )) : (
+            <p className="search-empty">Nenhum produto encontrado para “{term.trim()}”.</p>
+          )}
+          {results.length > 0 && (
+            <button type="button" className="search-all" onClick={() => { goToCatalog(); finish() }}>
+              Ver todos os resultados ({results.length}) <ArrowRight aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -103,6 +169,15 @@ function BagDrawer() {
 
 // Faixa de avisos do topo: esteira infinita (duas metades iguais de 0 a -50%).
 // Para leitores de tela vai uma lista simples; a esteira é decorativa.
+// Ícone de cada aviso, pelo assunto da frase (os avisos são editados no painel).
+const announcementIcon = text => {
+  const t = text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+  if (/whats/.test(t)) return <WhatsApp />
+  if (/envi|entreg|fortaleza|retirad|frete/.test(t)) return <Truck aria-hidden="true" />
+  if (/personaliz/.test(t)) return <Sparkles aria-hidden="true" />
+  return <Heart aria-hidden="true" />
+}
+
 function Announcement() {
   const items = store.announcement.filter(Boolean)
   if (!items.length) return null
@@ -111,7 +186,7 @@ function Announcement() {
     <div className="announcement">
       <ul className="sr-only">{items.map(text => <li key={text}>{text}</li>)}</ul>
       <div className="announcement-track" aria-hidden="true">
-        {[0, 1].map(half => <div className="announcement-group" key={half}>{run.map((text, i) => <span key={i}>{text}</span>)}</div>)}
+        {[0, 1].map(half => <div className="announcement-group" key={half}>{run.map((text, i) => <span key={i}>{announcementIcon(text)}{text}</span>)}</div>)}
       </div>
     </div>
   )
@@ -215,8 +290,8 @@ export default function Layout() {
             <Brand footer />
             {store.footerText && <p>{store.footerText}</p>}
             <div className="social-links" aria-label="Redes sociais da Minimali">
-              <a href={store.instagram} target="_blank" rel="noreferrer" aria-label="Instagram da Minimali (abre em nova aba)"><Instagram /></a>
-              <a href={whatsappLink(helloMessage)} target="_blank" rel="noreferrer" aria-label="WhatsApp da Minimali (abre em nova aba)"><WhatsApp /></a>
+              <a className="social-instagram" href={store.instagram} target="_blank" rel="noreferrer" aria-label="Instagram da Minimali (abre em nova aba)"><Instagram /></a>
+              <a className="social-whatsapp" href={whatsappLink(helloMessage)} target="_blank" rel="noreferrer" aria-label="WhatsApp da Minimali (abre em nova aba)"><WhatsApp /></a>
             </div>
           </div>
           <div className="footer-column">
@@ -236,11 +311,17 @@ export default function Layout() {
             <h3>Newsletter</h3>
             <p>Receba novidades, ideias e lançamentos da Minimali diretamente no seu e-mail.</p>
             <Newsletter />
-            <a className="footer-contact-link" href={whatsappLink(helloMessage)} target="_blank" rel="noreferrer">
-              <span><WhatsApp /></span>
+            {/* Contatos no mesmo formato: ícone em círculo + título + texto de apoio. */}
+            <a className="footer-contact" href={whatsappLink(helloMessage)} target="_blank" rel="noreferrer">
+              <span className="footer-contact-icon whatsapp"><WhatsApp /></span>
               <span className="footer-contact-text"><strong>{store.whatsappLabel}</strong><small>Encomendas pelo WhatsApp</small></span>
             </a>
-            {store.pickupAddress && <address className="footer-location"><MapPin aria-hidden="true" /><span><strong>Retirada</strong><br />{store.pickupAddress}</span></address>}
+            {store.pickupAddress && (
+              <address className="footer-contact">
+                <span className="footer-contact-icon pin"><MapPin aria-hidden="true" /></span>
+                <span className="footer-contact-text"><strong>Retirada</strong><small>{store.pickupAddress}</small></span>
+              </address>
+            )}
           </div>
         </div>
         <div className="container footer-bottom">

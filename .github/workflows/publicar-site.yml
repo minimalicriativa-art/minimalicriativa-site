@@ -1,7 +1,7 @@
-# Publicação automática do site da Maré.
+# Publicação automática do site da Minimali.
 # A cada push no main, o GitHub gera o site (npm run build) e coloca o resultado (pasta dist,
 # com o .htaccess) no ramo "site-publicado". A Hostinger está ligada a esse ramo e publica
-# sozinha em usemare.com.br sempre que ele muda. Não edite o ramo site-publicado à mão.
+# sozinha em minimalicriativa.com.br sempre que ele muda. Não edite o ramo site-publicado à mão.
 # Segurança: cada ação está travada num commit exato (SHA), não numa etiqueta que pode ser trocada.
 name: Publicar site
 

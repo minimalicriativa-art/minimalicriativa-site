@@ -1,5 +1,5 @@
 import React, { useRef } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, Download, Heart, Plus } from 'lucide-react'
 import { useShop } from './shop.jsx'
 import { helloMessage, store, whatsappLink } from './store.js'
@@ -62,7 +62,8 @@ export function MediaView({ item, className, alt = '', eager = false, autoPlay =
 // (se houver) ou a foto 02 e volta para a capa. O vídeo só baixa quando o mouse chega.
 const HOVER_VIDEO_MS = 5000
 export function ProductCard({ product, index = 0 }) {
-  const { liked, toggleLike } = useShop()
+  const { liked, toggleLike, addToBag } = useShop()
+  const navigate = useNavigate()
   const isLiked = liked.includes(product.id)
   const url = productUrl(product)
   const cover = product.media[0]
@@ -88,7 +89,9 @@ export function ProductCard({ product, index = 0 }) {
   }
 
   return (
-    <article className="product-card" data-reveal style={{ '--i': index % 8 }}>
+    // O card inteiro abre a página do produto; o coração e o + têm ação própria.
+    <article className="product-card" data-reveal style={{ '--i': index % 8 }}
+      onClick={event => { if (!event.target.closest('a, button')) navigate(url) }}>
       <Link ref={picture} className="product-picture" to={url} aria-label={`Ver ${product.name}`} onPointerEnter={start} onPointerLeave={stop}>
         {cover
           ? <img className="product-media" src={cover.still} alt="" loading="lazy" decoding="async" />
@@ -110,7 +113,9 @@ export function ProductCard({ product, index = 0 }) {
         <h3 className="product-title"><Link to={url}>{product.name}</Link></h3>
         <div className="product-price-row">
           <Price product={product} />
-          <Link className="quick-add" to={url} aria-label={`Personalizar ${product.name}`}><Plus aria-hidden="true" /></Link>
+          {product.available && (
+            <button type="button" className="quick-add" onClick={() => addToBag(product)} aria-label={`Adicionar ${product.name} à sacola`}><Plus aria-hidden="true" /></button>
+          )}
         </div>
       </div>
     </article>

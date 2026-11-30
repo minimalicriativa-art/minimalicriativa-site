@@ -1,29 +1,38 @@
 # Regras do projeto Minimali Loja
 
-## Páginas (obrigatório)
+## Stack
 
-Os `.html` da raiz são **gerados**. Nunca edite `index.html`, `produtos.html` etc. diretamente.
+React 19 + Vite 8 + react-router 7, com Supabase (banco, login e storage). Base estrutural: o site da Maré (`c:/xampp/htdocs/Diversos/MARÉ`), sempre com o visual da Minimali.
 
-- `src/layout.html`: cabeçalho, menu, rodapé, sacola, modais e ícones, iguais em todas as páginas.
-- `src/paginas/*.html`: o conteúdo de cada página, com um bloco de dados no início (`title`, `description`, `nav` e, nas páginas de categoria, `category`).
-- `src/partes/*.html`: trechos reutilizados, inseridos com `<!-- parte: nome -->`.
-- Depois de qualquer mudança em `src/`, `css/` ou `js/`, rode `node tools/montar-paginas.cjs`. O script também atualiza o `?v=` dos arquivos CSS/JS para o CDN não servir a cópia antiga.
+- `npm run dev`: site local em `http://localhost:5173` (atualiza sozinho).
+- `npm run build`: gera `dist/` e o `sitemap.xml`. Precisa passar antes de qualquer push.
+- `src/products.js`: catálogo local de reserva (o site lê o Supabase em `src/data.js`).
+- `src/styles.css`: estilos do site; `src/pages/*.css` só carregam com a própria página.
+- Tokens visuais: cores em `--brand`, `--ink`, `--soft`…; raio de borda só `--radius` (botões, campos, cards, banners) e `--radius-sm` (miniaturas). A sacola lateral não tem cantos arredondados.
 
-URLs limpas (`/produtos`, `/canecas`...) vêm do `.htaccess`. Cada produto tem sua página em `produto?id=<id-do-produto>`. Para testar localmente: `node preview.cjs` e `http://localhost:4173`.
+## Sem restos de código (obrigatório)
+
+Ao trocar ou remover um recurso, apague tudo o que era dele: componentes, CSS, colunas do banco, textos e documentação. Nada da Maré que a Minimali não usa (tamanhos, cores, sabores, parcelamento, promoções, avaliações) entra no projeto.
+
+## Banco de dados (Supabase "Minimali Site", ref `hzexkztjbistmudgoqnr`)
+
+- Migrações em `supabase/migrations/`. Rode com `node tools/rodar-sql.mjs <arquivo.sql>` (usa o token pessoal da variável `SUPABASE_ACCESS_TOKEN` do Windows; a integração do Supabase recusa qualquer SQL com `drop`).
+- Tabelas: `products` + `product_media` (ordem = posição), `categories` (`in_menu` = tem página no menu), `profiles` (cliente/admin), `favorites`, `site_content`, `store_settings`, `newsletter_subscribers`.
+- Admin só por convite do Supabase; o cadastro pelo site sempre cria cliente.
 
 ## Mídias de produtos (obrigatório)
 
-Toda imagem ou vídeo enviado para o site passa por compressão antes de ser publicado. Nunca publique o arquivo original.
+Toda imagem ou vídeo passa por compressão antes de ir para o site. Nunca publique o arquivo original.
 
-1. Coloque os originais em `assets/Produtos/<Categoria>/<Coleção>/#NN/`, numerados na ordem desejada: `01`, `02`, `03`... (pasta fora do Git).
-2. Rode `python tools/otimizar-midia.py "<pasta>" <id-do-produto>` (requer `pip install pillow imageio-ffmpeg`).
-3. O script gera em `assets/catalogo/<id-do-produto>/`, mantendo os números:
-   - **Imagens:** `NN.webp`, no máximo 1200 px no lado maior, qualidade 78 (cerca de 80 a 100 KB cada).
-   - **Vídeo:** loop mudo, nítido e sem exagero na compressão: `NN.webm` (VP9, CRF 31), `NN.mp4` (H.264, CRF 22, fallback) e `NN-poster.webp`, com no máximo 1280 px de altura, até 30 fps e sem áudio. Só é baixado no hover do card ou na página do produto.
-4. Cadastre a lista `media` que o script imprime, na mesma ordem, no Supabase e em `js/catalog.js`. Marque `digital: true` quando o produto for só arquivo digital (o site mostra o selo "Arquivo digital").
+1. Originais em `assets/Produtos/<Categoria>/<Coleção>/#NN/`, numerados na ordem desejada: `01`, `02`, `03`... (`assets/` fica fora do Git).
+2. Rode `python tools/otimizar-midia.py "<pasta>" <slug-do-produto>` (requer `pip install pillow imageio-ffmpeg`).
+3. Saída em `public/catalogo/<slug>/`, mantendo os números:
+   - **Imagens:** `NN.webp`, até 1200 px no lado maior, qualidade 78.
+   - **Vídeo:** loop mudo e nítido: `NN.webm` (VP9, CRF 31), `NN.mp4` (H.264, CRF 22) e `NN-poster.webp`, até 1280 px de altura, até 30 fps.
+4. Cadastre as mídias na tabela `product_media` na mesma ordem (posição 0 = capa). Marque `digital = true` quando o produto for só arquivo digital.
 
-Comportamento no site: as fotos são 3:4. O card mostra sempre a mídia 01. Ao passar o mouse, mostra alguns segundos do vídeo (se houver) ou a foto 02 e depois volta para a 01. A página do produto mostra todas as mídias na ordem da pasta.
+No site: fotos 3:4; o card mostra a mídia 01 e, ao passar o mouse, alguns segundos do vídeo (ou a foto 02); a página do produto mostra tudo na ordem, com galeria arrastável. Miniatura de vídeo tem o selo de play rosa "VÍDEO".
 
 ## Publicação
 
-Cada push na `main` publica o site na Hostinger. Durante uma rodada de ajustes, faça commits locais e só envie o push quando o usuário pedir.
+Push no `main` → GitHub Actions gera o site → ramo `site-publicado` → Hostinger. Durante uma rodada de ajustes, faça commits locais e só envie o push quando o usuário pedir.
