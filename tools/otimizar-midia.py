@@ -77,11 +77,12 @@ def main():
 
     # A ordem do site é a ordem dos arquivos na pasta (01, 02, 03...).
     # A 01 é a capa do produto; o nome numérico de cada arquivo é mantido.
+    # Só entram arquivos numerados: o resto da pasta (ex.: o gabarito vendido) nunca é publicado.
     files = sorted(p for p in src_dir.iterdir()
-                   if p.is_file() and p.suffix.lower() in IMAGE_EXT | VIDEO_EXT)
+                   if p.is_file() and p.stem.isdigit() and p.suffix.lower() in IMAGE_EXT | VIDEO_EXT)
     media = []
-    for position, src in enumerate(files, start=1):
-        name = src.stem if src.stem.isdigit() else f"{position:02d}"
+    for src in files:
+        name = src.stem
         if src.suffix.lower() in IMAGE_EXT:
             optimize_image(src, out_dir / f"{name}.webp")
             media.append(f"{name}.webp")
