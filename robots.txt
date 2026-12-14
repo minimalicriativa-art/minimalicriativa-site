@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /painel-loja
+Disallow: /entrar
+Disallow: /minha-conta
+
+Sitemap: https://minimalicriativa.com.br/sitemap.xml
