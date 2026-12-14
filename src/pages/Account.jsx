@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Camera, ChevronRight, Heart, KeyRound, LayoutGrid, LockKeyhole, LogOut, Mail, Pencil, Save, ShieldCheck, Trash2, UserRound, Zap } from 'lucide-react'
+import { Camera, ChevronRight, Heart, KeyRound, LockKeyhole, LogOut, Mail, Pencil, Save, Trash2, UserRound, Zap } from 'lucide-react'
 import { usePageTitle, useShop } from '../shop.jsx'
 import { ProductCard, WhatsApp } from '../ui.jsx'
 import { helloMessage, whatsappLink } from '../store.js'
@@ -310,7 +310,6 @@ export default function Account() {
   const since = memberSince(profile?.created_at || user.created_at)
 
   const quick = [
-    isAdmin && { key: 'painel', to: '/painel-loja', Icon: LayoutGrid, title: 'Painel da loja', text: 'Produtos, textos e acessos', accent: true },
     { key: 'favoritos', onClick: () => goTo('favoritos'), Icon: Heart, title: 'Meus favoritos', text: liked.length ? `${liked.length} ${liked.length === 1 ? 'produto guardado' : 'produtos guardados'}` : 'Nenhum produto ainda' },
     { key: 'acesso', onClick: () => goTo('acesso'), Icon: LockKeyhole, title: 'E-mail e senha', text: 'Altere seus dados de acesso' },
     { key: 'whats', href: whatsappLink(helloMessage), Icon: WhatsApp, title: 'Fale com a Minimali', text: 'Tire dúvidas pelo WhatsApp' },
@@ -332,9 +331,7 @@ export default function Account() {
           </div>
           <div className="acc-hero-buttons">
             <button type="button" className="button" onClick={avatar.pick} disabled={avatar.busy}><Camera /> {avatar.busy ? 'Enviando…' : 'Alterar foto'}</button>
-            {isAdmin
-              ? <Link className="button button-light" to="/painel-loja"><LayoutGrid /> Painel da loja</Link>
-              : <Link className="button button-light" to="/produtos"><Heart /> Ver produtos</Link>}
+            <Link className="button button-light" to="/produtos"><Heart /> Ver produtos</Link>
           </div>
         </div>
 
@@ -371,7 +368,6 @@ export default function Account() {
                 )
               })}
             </ul>
-            {isAdmin && <p className="acc-admin-note"><ShieldCheck /> Só você vê o atalho do painel.</p>}
           </aside>
         </div>
       </div>

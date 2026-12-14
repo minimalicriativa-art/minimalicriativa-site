@@ -32,8 +32,6 @@ const prefetch = () => {
 }
 prefetchEvents.forEach(e => window.addEventListener(e, prefetch, { once: true, passive: true }))
 
-// Painel da loja: só é baixado quando alguém abre /painel-loja.
-const AdminApp = lazy(() => import('./admin/AdminApp.jsx'))
 
 // Páginas do site:
 //   /                     Início
@@ -45,7 +43,6 @@ const AdminApp = lazy(() => import('./admin/AdminApp.jsx'))
 //   /contato              WhatsApp, Instagram e retirada
 //   /entrar               Login / criar conta (logada: Minha conta). /minha-conta abre o mesmo.
 //   /politica-de-privacidade, /termos-de-uso   (links só no rodapé)
-//   /painel-loja          Painel de administração (só contas admin)
 // O CSS principal baixa sem travar a tela (ver vite.config.js), em paralelo com este código.
 // O site só é desenhado quando ele já está aplicado, para nada aparecer sem estilo.
 const cssReady = new Promise(resolve => {
@@ -64,7 +61,6 @@ cssReady.then(() => createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <BrowserRouter>
       <Routes>
-        <Route path="/painel-loja/*" element={<Suspense fallback={null}><AdminApp /></Suspense>} />
         <Route path="/*" element={
           <ShopProvider>
             <Routes>
