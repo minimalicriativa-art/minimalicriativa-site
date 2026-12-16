@@ -18,6 +18,7 @@ const Categories = lazy(() => import('./pages/Categories.jsx'))
 const CategoryPage = lazy(() => import('./pages/CategoryPage.jsx'))
 const Personalized = lazy(() => import('./pages/Personalized.jsx'))
 const Contact = lazy(() => import('./pages/Contact.jsx'))
+const Free = lazy(() => import('./pages/Free.jsx'))
 const NotFound = lazy(() => import('./pages/NotFound.jsx'))
 const Login = lazy(() => import('./pages/Login.jsx'))
 const LegalPage = lazy(() => import('./pages/Legal.jsx'))
@@ -41,6 +42,7 @@ prefetchEvents.forEach(e => window.addEventListener(e, prefetch, { once: true, p
 //   /:categoria           Página de uma categoria do menu (Lembrancinhas, Canecas…)
 //   /personalizados       Como funciona a personalização
 //   /contato              WhatsApp, Instagram e retirada
+//   /gratis/:slug         Download de arquivo gratuito (link enviado pelo Instagram)
 //   /entrar               Login / criar conta (logada: Minha conta). /minha-conta abre o mesmo.
 //   /politica-de-privacidade, /termos-de-uso   (links só no rodapé)
 // O CSS principal baixa sem travar a tela (ver vite.config.js), em paralelo com este código.
@@ -71,6 +73,7 @@ cssReady.then(() => createRoot(document.getElementById('root')).render(
                 <Route path="categorias" element={<Categories />} />
                 <Route path="personalizados" element={<Personalized />} />
                 <Route path="contato" element={<Contact />} />
+                <Route path="gratis/:slug" element={<Free />} />
                 <Route path="entrar" element={<Login />} />
                 <Route path="minha-conta" element={<Login />} />
                 {legalPages.map(p => <Route key={p.path} path={p.path.slice(1)} element={<LegalPage contentKey={p.contentKey} />} />)}

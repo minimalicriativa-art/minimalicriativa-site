@@ -8,7 +8,7 @@
   RewriteCond %{REQUEST_FILENAME} !-d
   # Arquivo que não existe (.js, .css, imagem, .txt, .json...) responde 404 em vez da página do site.
   # Sem isso, um arquivo faltando chega ao navegador como HTML (foi o que deixou o site em branco).
-  RewriteCond %{REQUEST_URI} !\.(js|mjs|css|map|png|jpe?g|webp|avif|gif|svg|ico|woff2?|ttf|txt|xml|json|webmanifest)$ [NC]
+  RewriteCond %{REQUEST_URI} !\.(js|mjs|css|map|png|jpe?g|webp|avif|gif|svg|ico|woff2?|ttf|txt|xml|json|webmanifest|pdf|zip)$ [NC]
   RewriteRule . /index.html [L]
 </IfModule>
 

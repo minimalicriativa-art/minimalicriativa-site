@@ -1,0 +1,3 @@
+.free-file{display:flex;flex-direction:column;align-items:center;gap:1rem;text-align:center}
+.free-file img{width:min(100%,20rem);aspect-ratio:3/4;object-fit:cover;border-radius:var(--radius)}
+.free-file p{margin:1rem 0 0}

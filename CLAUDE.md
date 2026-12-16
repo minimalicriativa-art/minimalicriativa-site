@@ -33,6 +33,10 @@ Toda imagem ou vídeo passa por compressão antes de ir para o site. Nunca publi
 
 No site: fotos 3:4; o card mostra a mídia 01 e, ao passar o mouse, alguns segundos do vídeo (ou a foto 02); a página do produto mostra tudo na ordem, com galeria arrastável. Miniatura de vídeo tem o selo de play rosa "VÍDEO".
 
+## Arquivos grátis
+
+`/gratis/<slug>` entrega um arquivo sem login (link divulgado no Instagram). Cadastro em `src/freeFiles.js`, arquivos em `public/downloads/`. O repositório é público: só entra ali o que a loja decidiu dar de graça.
+
 ## Publicação
 
 Push no `main` → GitHub Actions gera o site → ramo `site-publicado` → Hostinger. Durante uma rodada de ajustes, faça commits locais e só envie o push quando o usuário pedir.
